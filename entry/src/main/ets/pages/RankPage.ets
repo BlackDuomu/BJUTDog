@@ -210,7 +210,7 @@ export struct RankPage {
     if (rank <= 3) {
       Stack() {
         Image(rank === 1 ? $r('app.media.ic_rank_1') :
-              rank === 2 ? $r('app.media.ic_rank_2') : $r('app.media.ic_rank_3'))
+          rank === 2 ? $r('app.media.ic_rank_2') : $r('app.media.ic_rank_3'))
           .width(32)
           .height(32)
 
@@ -233,9 +233,7 @@ export struct RankPage {
   }
 
   @Builder AddToCartButton(dish: Dish) {
-    const quantity = this.cartStore.getDishQuantity(dish.id)
-
-    if (quantity === 0) {
+    if (this.cartStore.getDishQuantity(dish.id) === 0) {
       Button('+')
         .width(28)
         .height(28)
@@ -257,10 +255,10 @@ export struct RankPage {
           .border({ width: 1, color: '#FF6B35' })
           .borderRadius(12)
           .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, quantity - 1)
+            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
           })
 
-        Text(`${quantity}`)
+        Text(`${this.cartStore.getDishQuantity(dish.id)}`)
           .fontSize(14)
           .fontColor('#333333')
           .margin({ left: 8, right: 8 })
@@ -274,7 +272,7 @@ export struct RankPage {
           .backgroundColor('#FF6B35')
           .borderRadius(12)
           .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, quantity + 1)
+            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
           })
       }
     }

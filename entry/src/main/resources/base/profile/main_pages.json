@@ -1,5 +1,9 @@
 {
   "src": [
-    "pages/SplashPage"
+    "pages/SplashPage",
+    "pages/MainPage",
+    "pages/LoginPage",
+    "pages/RegisterPage",
+    "pages/CartPage"
   ]
 }

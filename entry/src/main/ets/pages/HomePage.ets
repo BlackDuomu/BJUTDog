@@ -13,6 +13,13 @@ export struct HomePage {
   @State refreshing: boolean = false
   private cartStore: CartStore = CartStore.getInstance()
 
+  // 定义本地轮播图数据
+  private localBanners: Banner[] = [
+    { id: 1, title: '美食节特惠', image: '', link: '/dish/list?category=特价', sort: 1, status: 1 },
+    { id: 2, title: '新品上市', image: '', link: '/dish/list?category=新品', sort: 2, status: 1 },
+    { id: 3, title: '今日推荐', image: '', link: '/dish/ranking', sort: 3, status: 1 }
+  ]
+
   aboutToAppear() {
     this.loadData()
   }
@@ -27,8 +34,13 @@ export struct HomePage {
       const bannerResult = await bannerPromise
       const dishResult = await dishPromise
 
+      console.log('轮播图API响应:', JSON.stringify(bannerResult))  // 添加调试日志
+
       if (bannerResult.code === 200) {
         this.banners = bannerResult.data || []
+        console.log('轮播图数据:', JSON.stringify(this.banners))  // 添加调试日志
+      } else {
+        console.error('获取轮播图失败:', bannerResult.message)
       }
 
       if (dishResult.code === 200) {
@@ -112,20 +124,44 @@ export struct HomePage {
   }
 
   @Builder BannerView() {
-    if (this.banners.length > 0) {
+    if (this.localBanners.length > 0) {
       Swiper() {
-        ForEach(this.banners, (banner: Banner) => {
-          Image(banner.imageUrl)
-            .width('100%')
-            .height(180)
-            .objectFit(ImageFit.Cover)
-            .borderRadius(8)
-            .onClick(() => {
-              // 处理轮播图点击事件
-              if (banner.linkUrl) {
-                console.log('点击轮播图:', banner.linkUrl)
-              }
-            })
+        ForEach(this.localBanners, (banner: Banner, index: number) => {
+          // 直接根据索引使用对应的本地图片资源
+          if (index === 0) {
+            Image($r('app.media.banner1'))
+              .width('100%')
+              .height(180)
+              .objectFit(ImageFit.Cover)
+              .borderRadius(8)
+              .onClick(() => {
+                if (banner.link) {
+                  console.log('点击轮播图:', banner.link)
+                }
+              })
+          } else if (index === 1) {
+            Image($r('app.media.banner2'))
+              .width('100%')
+              .height(180)
+              .objectFit(ImageFit.Cover)
+              .borderRadius(8)
+              .onClick(() => {
+                if (banner.link) {
+                  console.log('点击轮播图:', banner.link)
+                }
+              })
+          } else {
+            Image($r('app.media.banner3'))
+              .width('100%')
+              .height(180)
+              .objectFit(ImageFit.Cover)
+              .borderRadius(8)
+              .onClick(() => {
+                if (banner.link) {
+                  console.log('点击轮播图:', banner.link)
+                }
+              })
+          }
         })
       }
       .width('calc(100% - 32vp)')
@@ -144,6 +180,19 @@ export struct HomePage {
       .autoPlay(true)
       .interval(3000)
       .duration(300)
+    } else {
+      // 显示无轮播图的提示
+      Column() {
+        Text('暂无轮播图')
+          .fontSize(16)
+          .fontColor('#999999')
+      }
+      .width('calc(100% - 32vp)')
+      .height(180)
+      .margin({ left: 16, right: 16, top: 16 })
+      .backgroundColor('#F0F0F0')
+      .borderRadius(8)
+      .justifyContent(FlexAlign.Center)
     }
   }
 
@@ -292,9 +341,7 @@ export struct HomePage {
   }
 
   @Builder AddToCartButton(dish: Dish) {
-    let quantity = this.cartStore.getDishQuantity(dish.id)
-
-    if (quantity === 0) {
+    if (this.cartStore.getDishQuantity(dish.id) === 0) {
       Button('+')
         .width(28)
         .height(28)
@@ -316,10 +363,10 @@ export struct HomePage {
           .border({ width: 1, color: '#FF6B35' })
           .borderRadius(12)
           .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, quantity - 1)
+            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
           })
 
-        Text(`${quantity}`)
+        Text(`${this.cartStore.getDishQuantity(dish.id)}`)
           .fontSize(14)
           .fontColor('#333333')
           .margin({ left: 8, right: 8 })
@@ -333,7 +380,7 @@ export struct HomePage {
           .backgroundColor('#FF6B35')
           .borderRadius(12)
           .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, quantity + 1)
+            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
           })
       }
     }

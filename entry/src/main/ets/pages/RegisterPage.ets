@@ -493,30 +493,49 @@ struct RegisterPage {
       this.isLoading = true
 
       const registerData: RegisterRequest = {
-        phone: this.phone,
+        username: this.nickname, // 使用昵称作为用户名
         password: this.password,
-        nickname: this.nickname
+        phone: this.phone,
+        email: '' // 可选字段，暂时为空
       }
 
+      console.log('发送注册请求:', registerData)
+
       const result = await ApiService.register(registerData)
+
+      console.log('注册响应:', result)
 
       if (result.code === 200) {
         AlertDialog.show({
           title: '注册成功',
-          message: '恭喜您注册成功，请登录',
+          message: '账号注册成功，请登录',
           primaryButton: {
-            value: '确定',
+            value: '去登录',
             action: () => {
               router.back()
             }
           }
         })
       } else {
-        this.showErrorMessage(result.message || '注册失败')
+        AlertDialog.show({
+          title: '注册失败',
+          message: result.message || '注册失败，请重试',
+          primaryButton: {
+            value: '确定',
+            action: () => {}
+          }
+        })
       }
     } catch (error) {
       console.error('注册失败:', error)
-      this.showErrorMessage('网络错误，请稍后重试')
+      AlertDialog.show({
+        title: '注册失败',
+        message: '网络连接失败，请检查网络设置',
+        primaryButton: {
+          value: '确定',
+          action: () => {}
+        }
+      })
     } finally {
       this.isLoading = false
     }

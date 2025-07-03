@@ -7,7 +7,7 @@ type EnvType = "DEVELOPMENT" | "PRODUCTION";
 
 // 获取基础URL
 const getBaseUrl = (): string => {
-  return EnvConfig[EnvConfig.CURRENT as EnvType];
+  return EnvConfig.getCurrentUrl();
 };
 
 // 获取完整API URL
@@ -123,8 +123,8 @@ struct SplashPage {
 
   // 跳转到首页
   private navigateToHomePage(): void {
-    router.pushUrl({
-      url: 'pages/HomePage'
+    router.replaceUrl({
+      url: 'pages/MainPage'
     }).catch((error: Error) => {
       console.error('跳转首页失败:', error.message);
     });

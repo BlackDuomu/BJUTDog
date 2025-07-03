@@ -34,7 +34,7 @@ interface LoginResponseData {
  * API服务类
  */
 export class ApiService {
-  private static readonly BASE_URL = 'http://localhost:8080/api';
+  private static readonly BASE_URL = 'http://169.254.101.43:8081/api';
 
   /**
    * 发送HTTP请求
@@ -196,7 +196,9 @@ export class ApiService {
    * 添加到购物车
    */
   static async addToCart(dishId: number, quantity: number): Promise<ApiResponse<ESObject>> {
-    const requestData = { dishId: dishId, quantity: quantity };
+    const requestData: ESObject = {};
+    requestData.dishId = dishId;
+    requestData.quantity = quantity;
     return ApiService.request<ESObject>('/cart/add', http.RequestMethod.POST, requestData);
   }
 
@@ -204,7 +206,9 @@ export class ApiService {
    * 更新购物车商品数量
    */
   static async updateCart(cartId: number, quantity: number): Promise<ApiResponse<ESObject>> {
-    const requestData = { cartId: cartId, quantity: quantity };
+    const requestData: ESObject = {};
+    requestData.cartId = cartId;
+    requestData.quantity = quantity;
     return ApiService.request<ESObject>('/cart/update', http.RequestMethod.PUT, requestData);
   }
 

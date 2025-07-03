@@ -204,48 +204,20 @@ struct LoginPage {
             .fontSize(14)
             .fontColor('#FF6B35')
             .onClick(() => {
-              router.pushUrl({
-                url: 'pages/RegisterPage'
-              })
+              router.pushUrl({ url: 'pages/RegisterPage' })
             })
         }
       }
       .width('100%')
-      .margin({ top: 30 })
-
-      // 其他登录方式
-      Text('其他登录方式')
-        .fontSize(12)
-        .fontColor('#999999')
-        .margin({ top: 40, bottom: 20 })
-
-      Row() {
-        this.SocialLoginButton($r('app.media.ic_wechat'), '微信登录')
-        this.SocialLoginButton($r('app.media.ic_qq'), 'QQ登录')
-        this.SocialLoginButton($r('app.media.ic_alipay'), '支付宝登录')
-      }
-      .justifyContent(FlexAlign.SpaceEvenly)
-      .width('100%')
+      .margin({ top: 30, bottom: 30 })
     }
     .width('calc(100% - 64vp)')
-    .margin({ left: 32, right: 32, top: 20 })
+    .margin({ left: 32, right: 32 })
   }
 
-  @Builder SocialLoginButton(icon: Resource, label: string) {
-    Column() {
-      Image(icon)
-        .width(40)
-        .height(40)
-        .borderRadius(20)
-
-      Text(label)
-        .fontSize(12)
-        .fontColor('#666666')
-        .margin({ top: 8 })
-    }
-    .onClick(() => {
-      // 第三方登录逻辑
-    })
+  private isValidPhone(): boolean {
+    const phoneRegex = /^1[3-9]\d{9}$/
+    return phoneRegex.test(this.phone)
   }
 
   private canLogin(): boolean {
@@ -256,11 +228,10 @@ struct LoginPage {
     let isValid = true
 
     // 验证手机号
-    const phoneRegex = /^1[3-9]\d{9}$/
     if (!this.phone) {
       this.phoneError = '请输入手机号'
       isValid = false
-    } else if (!phoneRegex.test(this.phone)) {
+    } else if (!this.isValidPhone()) {
       this.phoneError = '请输入正确的手机号'
       isValid = false
     }
@@ -290,38 +261,53 @@ struct LoginPage {
         password: this.password
       }
 
+      console.log('发送登录请求:', JSON.stringify(loginData))
+
       const result = await ApiService.login(loginData)
+
+      console.log('登录响应:', JSON.stringify(result))
 
       if (result.code === 200) {
         // 保存token
-        ApiService.saveToken(result.data.token)
+        if (result.data && result.data.token) {
+          ApiService.saveToken(result.data.token)
+        }
 
-        // 保存用户信息
-        AppStorage.SetOrCreate('userInfo', result.data.user)
-
-        // 跳转到主页面
-        router.replaceUrl({
-          url: 'pages/MainPage'
+        AlertDialog.show({
+          title: '登录成功',
+          message: '欢迎回来！',
+          primaryButton: {
+            value: '确定',
+            action: () => {
+              // 跳转到主页
+              router.replaceUrl({ url: 'pages/MainPage' })
+            }
+          }
         })
       } else {
-        this.showErrorMessage(result.message || '登录失败')
+        console.error('登录失败，错误码:', result.code, '错误信息:', result.message)
+        AlertDialog.show({
+          title: '登录失败',
+          message: result.message || '登录失败，请重试',
+          primaryButton: {
+            value: '确定',
+            action: () => {}
+          }
+        })
       }
     } catch (error) {
-      console.error('登录失败:', error)
-      this.showErrorMessage('网络错误，请稍后重试')
+      console.error('登录异常:', error)
+      console.error('错误详情:', JSON.stringify(error))
+      AlertDialog.show({
+        title: '登录失败',
+        message: '网络连接失败，请检查网络设置',
+        primaryButton: {
+          value: '确定',
+          action: () => {}
+        }
+      })
     } finally {
       this.isLoading = false
     }
-  }
-
-  private showErrorMessage(message: string) {
-    AlertDialog.show({
-      title: '登录失败',
-      message: message,
-      primaryButton: {
-        value: '确定',
-        action: () => {}
-      }
-    })
   }
 }

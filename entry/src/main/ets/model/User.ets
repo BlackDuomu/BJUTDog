@@ -22,7 +22,8 @@ export interface LoginRequest {
  * 注册请求模型
  */
 export interface RegisterRequest {
-  phone: string;
+  username: string;
   password: string;
-  nickname: string;
+  phone: string;
+  email?: string;
 }

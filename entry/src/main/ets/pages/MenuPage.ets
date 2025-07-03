@@ -1,7 +1,7 @@
 import { Dish, DishCategory } from '../model/Dish'
 import { ApiService } from '../network/ApiService'
 import { CartStore } from '../store/CartStore'
-
+@Entry
 @Component
 export struct MenuPage {
   @State categories: DishCategory[] = []
@@ -247,9 +247,7 @@ export struct MenuPage {
   }
 
   @Builder AddToCartButton(dish: Dish) {
-    let quantity = this.cartStore.getDishQuantity(dish.id)
-
-    if (quantity === 0) {
+    if (this.cartStore.getDishQuantity(dish.id) === 0) {
       Button('+')
         .width(32)
         .height(32)
@@ -271,10 +269,10 @@ export struct MenuPage {
           .border({ width: 1, color: '#FF6B35' })
           .borderRadius(14)
           .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, quantity - 1)
+            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
           })
 
-        Text(`${quantity}`)
+        Text(`${this.cartStore.getDishQuantity(dish.id)}`)
           .fontSize(16)
           .fontColor('#333333')
           .margin({ left: 12, right: 12 })
@@ -288,7 +286,7 @@ export struct MenuPage {
           .backgroundColor('#FF6B35')
           .borderRadius(14)
           .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, quantity + 1)
+            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
           })
       }
     }
