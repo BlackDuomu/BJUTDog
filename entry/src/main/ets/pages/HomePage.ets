@@ -3,6 +3,7 @@ import { Dish } from '../model/Dish'
 import { ApiService } from '../network/ApiService'
 import { CartStore } from '../store/CartStore'
 import router from '@ohos.router'
+import promptAction from '@ohos.promptAction'
 
 @Entry
 @Component
@@ -27,6 +28,7 @@ export struct HomePage {
   async loadData() {
     try {
       this.isLoading = true
+
       // 并行加载轮播图和推荐菜品
       const bannerPromise = ApiService.getBanners()
       const dishPromise = ApiService.getRecommendDishes()
@@ -43,15 +45,96 @@ export struct HomePage {
         console.error('获取轮播图失败:', bannerResult.message)
       }
 
-      if (dishResult.code === 200) {
-        this.recommendDishes = dishResult.data || []
+      // 处理推荐菜品数据
+      if (dishResult.code === 200 && dishResult.data && dishResult.data.length > 0) {
+        this.recommendDishes = dishResult.data
+        console.log('从API获取推荐菜品成功:', dishResult.data.length, '道菜')
+      } else {
+        console.log('API无数据，使用模拟推荐菜品数据')
+        // 如果API没有返回数据，使用模拟数据
+        this.recommendDishes = this.getMockRecommendDishes()
       }
     } catch (error) {
       console.error('加载数据失败:', error)
+      console.log('使用模拟推荐菜品数据')
+      // 如果API调用失败，使用模拟数据
+      this.recommendDishes = this.getMockRecommendDishes()
     } finally {
       this.isLoading = false
       this.refreshing = false
     }
+  }
+
+  // 获取模拟推荐菜品数据
+  getMockRecommendDishes(): Dish[] {
+    return [
+      {
+        id: 1,
+        name: '红烧肉',
+        price: 28.0,
+        imageUrl: '/images/dishes/hongshaorou.jpg',
+        description: '肥而不腻的经典红烧肉，色泽红亮，口感软糯',
+        categoryId: 1,
+        sales: 1250,
+        rating: 4.8,
+        favorites: 520
+      },
+      {
+        id: 2,
+        name: '宫保鸡丁',
+        price: 25.0,
+        imageUrl: '/images/dishes/gongbaojiding.jpg',
+        description: '川菜经典，香辣可口，鸡丁嫩滑配花生米',
+        categoryId: 1,
+        sales: 980,
+        rating: 4.7,
+        favorites: 430
+      },
+      {
+        id: 3,
+        name: '麻婆豆腐',
+        price: 18.0,
+        imageUrl: '/images/dishes/mapodoufu.jpg',
+        description: '麻辣鲜香的四川名菜，嫩滑豆腐配香辣肉沫',
+        categoryId: 1,
+        sales: 850,
+        rating: 4.6,
+        favorites: 380
+      },
+      {
+        id: 4,
+        name: '糖醋里脊',
+        price: 26.0,
+        imageUrl: '/images/dishes/tangculiji.jpg',
+        description: '酸甜可口，老少皆宜，外酥内嫩',
+        categoryId: 1,
+        sales: 720,
+        rating: 4.9,
+        favorites: 450
+      },
+      {
+        id: 5,
+        name: '西红柿鸡蛋',
+        price: 15.0,
+        imageUrl: '/images/dishes/xihongshijidan.jpg',
+        description: '经典家常菜，酸甜开胃，营养丰富',
+        categoryId: 1,
+        sales: 890,
+        rating: 4.5,
+        favorites: 350
+      },
+      {
+        id: 6,
+        name: '蒜蓉白菜',
+        price: 12.0,
+        imageUrl: '/images/dishes/suanrongbaicai.jpg',
+        description: '清爽素菜，营养健康，蒜香浓郁',
+        categoryId: 2,
+        sales: 580,
+        rating: 4.4,
+        favorites: 280
+      }
+    ]
   }
 
   async onRefresh() {
@@ -342,16 +425,29 @@ export struct HomePage {
 
   @Builder AddToCartButton(dish: Dish) {
     if (this.cartStore.getDishQuantity(dish.id) === 0) {
-      Button('+')
-        .width(28)
-        .height(28)
-        .fontSize(16)
-        .fontColor(Color.White)
-        .backgroundColor('#FF6B35')
-        .borderRadius(14)
-        .onClick(() => {
-          this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || '', dish.price)
+      Button() {
+        Row() {
+          Text('+')
+            .fontSize(14)
+            .fontColor(Color.White)
+            .fontWeight(FontWeight.Bold)
+          Text(' 加入购物车')
+            .fontSize(12)
+            .fontColor(Color.White)
+            .margin({ left: 4 })
+        }
+      }
+      .width(90)
+      .height(32)
+      .backgroundColor('#FF6B35')
+      .borderRadius(16)
+      .onClick(() => {
+        this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || '', dish.price)
+        promptAction.showToast({
+          message: `${dish.name} 已加入购物车`,
+          duration: 1500
         })
+      })
     } else {
       Row() {
         Button('-')
@@ -364,11 +460,18 @@ export struct HomePage {
           .borderRadius(12)
           .onClick(() => {
             this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
+            if (this.cartStore.getDishQuantity(dish.id) === 0) {
+              promptAction.showToast({
+                message: `${dish.name} 已从购物车移除`,
+                duration: 1000
+              })
+            }
           })
 
         Text(`${this.cartStore.getDishQuantity(dish.id)}`)
           .fontSize(14)
           .fontColor('#333333')
+          .fontWeight(FontWeight.Bold)
           .margin({ left: 8, right: 8 })
           .minFontSize(12)
 
@@ -381,8 +484,13 @@ export struct HomePage {
           .borderRadius(12)
           .onClick(() => {
             this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
+            promptAction.showToast({
+              message: `${dish.name} 数量已增加`,
+              duration: 1000
+            })
           })
       }
+      .alignItems(VerticalAlign.Center)
     }
   }
 

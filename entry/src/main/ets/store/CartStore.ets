@@ -49,6 +49,28 @@ export class CartStore {
   }
 
   /**
+   * 获取指定菜品的数量
+   */
+  getDishQuantity(dishId: number): number {
+    const item = this.cartItems.find(item => item.dishId === dishId);
+    return item ? item.quantity : 0;
+  }
+
+  /**
+   * 获取购物车总数量
+   */
+  getTotalQuantity(): number {
+    return this.cartItems.reduce((total, item) => total + item.quantity, 0);
+  }
+
+  /**
+   * 获取购物车总价格
+   */
+  getTotalPrice(): number {
+    return this.cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
+  }
+
+  /**
    * 添加商品到购物车
    */
   addToCart(dishId: number, dishName: string, dishImage: string, price: number, quantity: number = 1): void {
@@ -101,27 +123,5 @@ export class CartStore {
   clearCart(): void {
     this.cartItems = [];
     this.notifyListeners();
-  }
-
-  /**
-   * 获取购物车商品总数
-   */
-  getTotalQuantity(): number {
-    return this.cartItems.reduce((total, item) => total + item.quantity, 0);
-  }
-
-  /**
-   * 获取购物车总金额
-   */
-  getTotalAmount(): number {
-    return this.cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
-  }
-
-  /**
-   * 获取指定商品的数量
-   */
-  getDishQuantity(dishId: number): number {
-    const item = this.cartItems.find(item => item.dishId === dishId);
-    return item ? item.quantity : 0;
   }
 }

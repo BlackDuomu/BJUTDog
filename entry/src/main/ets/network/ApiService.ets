@@ -9,7 +9,7 @@ import { EnvConfig } from '../common/constants';
 /**
  * 订单提交数据接口
  */
-interface OrderSubmitData {
+export interface OrderSubmitData {
   items: OrderItemData[];
   totalAmount: number;
 }
@@ -17,7 +17,7 @@ interface OrderSubmitData {
 /**
  * 订单项数据接口
  */
-interface OrderItemData {
+export interface OrderItemData {
   dishId: number;
   quantity: number;
   price: number;

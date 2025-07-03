@@ -2,7 +2,7 @@
   "modelVersion": "5.1.0",
   "description": "Please describe the basic information.",
   "dependencies": {
-    "@hms/core": "^5.0.0"
+    // 移除不存在的 @hms/core 依赖
   },
   "devDependencies": {
     "@ohos/hypium": "1.0.21",

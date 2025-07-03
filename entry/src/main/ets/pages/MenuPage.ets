@@ -1,21 +1,62 @@
 import { Dish, DishCategory } from '../model/Dish'
 import { ApiService } from '../network/ApiService'
 import { CartStore } from '../store/CartStore'
+import router from '@ohos.router'
+import promptAction from '@ohos.promptAction'
+
 @Entry
 @Component
 export struct MenuPage {
   @State categories: DishCategory[] = []
   @State dishes: Dish[] = []
+  @State allDishes: Dish[] = []  // 存储所有菜品数据
   @State selectedCategoryId: number = 0
   @State isLoading: boolean = true
   @State searchText: string = ''
   @State showSearch: boolean = false
+  @State cartItemCount: number = 0  // 购物车商品数量
+  @State cartTotalPrice: number = 0  // 购物车总价
   private cartStore: CartStore = CartStore.getInstance()
   private scroller: Scroller = new Scroller()
 
   aboutToAppear() {
     this.loadCategories()
-    this.loadDishes()
+    this.loadAllDishes()
+    this.updateCartInfo()
+    // 监听购物车变化
+    this.cartStore.addListener(() => {
+      this.updateCartInfo()
+    })
+  }
+
+  // 更新购物车信息
+  updateCartInfo() {
+    const cartItems = this.cartStore.getCartItems()
+    this.cartItemCount = cartItems.reduce((total, item) => total + item.quantity, 0)
+    this.cartTotalPrice = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0)
+  }
+
+  // 添加到购物车
+  addToCart(dish: Dish) {
+    this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || '', dish.price)
+    promptAction.showToast({
+      message: `${dish.name} 已加入购物车`,
+      duration: 1500
+    })
+  }
+
+  // 跳转到购物车页面
+  goToCart() {
+    if (this.cartItemCount > 0) {
+      router.pushUrl({
+        url: 'pages/CartPage'
+      })
+    } else {
+      promptAction.showToast({
+        message: '购物车为空',
+        duration: 1500
+      })
+    }
   }
 
   async loadCategories() {
@@ -35,14 +76,237 @@ export struct MenuPage {
     }
   }
 
-  async loadDishes(categoryId?: number) {
+  async loadAllDishes() {
     try {
       this.isLoading = true
-      const result = await ApiService.getDishList(categoryId)
 
-      if (result.code === 200) {
-        this.dishes = result.data || []
-      }
+      // 模拟菜品数据，按分类组织
+      this.allDishes = [
+        // 热菜类 (categoryId: 1)
+        {
+          id: 1,
+          name: '红烧肉',
+          price: 28.0,
+          imageUrl: '/images/dishes/hongshaorou.jpg',
+          description: '肥而不腻的经典红烧肉，色泽红亮，口感软糯',
+          categoryId: 1,
+          sales: 1250,
+          rating: 4.8,
+          favorites: 520
+        },
+        {
+          id: 2,
+          name: '宫保鸡丁',
+          price: 25.0,
+          imageUrl: '/images/dishes/gongbaojiding.jpg',
+          description: '川菜经典，香辣可口，鸡丁嫩滑配花生米',
+          categoryId: 1,
+          sales: 980,
+          rating: 4.7,
+          favorites: 430
+        },
+        {
+          id: 3,
+          name: '麻婆豆腐',
+          price: 18.0,
+          imageUrl: '/images/dishes/mapodoufu.jpg',
+          description: '麻辣鲜香的四川名菜，嫩滑豆腐配香辣肉沫',
+          categoryId: 1,
+          sales: 850,
+          rating: 4.6,
+          favorites: 380
+        },
+        {
+          id: 4,
+          name: '糖醋里脊',
+          price: 26.0,
+          imageUrl: '/images/dishes/tangculiji.jpg',
+          description: '酸甜可口，老少皆宜，外酥内嫩',
+          categoryId: 1,
+          sales: 720,
+          rating: 4.9,
+          favorites: 450
+        },
+
+        // 凉菜类 (categoryId: 2)
+        {
+          id: 5,
+          name: '凉拌黄瓜',
+          price: 8.0,
+          imageUrl: '/images/dishes/liangbanhuanggua.jpg',
+          description: '清爽爽口的凉拌黄瓜，夏日必备开胃菜',
+          categoryId: 2,
+          sales: 650,
+          rating: 4.5,
+          favorites: 320
+        },
+        {
+          id: 6,
+          name: '拍黄瓜',
+          price: 10.0,
+          imageUrl: '/images/dishes/paihuanggua.jpg',
+          description: '蒜香浓郁的拍黄瓜，爽脆可口',
+          categoryId: 2,
+          sales: 580,
+          rating: 4.4,
+          favorites: 280
+        },
+        {
+          id: 7,
+          name: '凉拌木耳',
+          price: 12.0,
+          imageUrl: '/images/dishes/liangbanmuer.jpg',
+          description: '黑木耳配胡萝卜丝，营养丰富',
+          categoryId: 2,
+          sales: 420,
+          rating: 4.3,
+          favorites: 200
+        },
+
+        // 汤类 (categoryId: 3)
+        {
+          id: 8,
+          name: '西红柿鸡蛋汤',
+          price: 15.0,
+          imageUrl: '/images/dishes/xihongshijidantang.jpg',
+          description: '酸甜开胃的家常汤品，营养丰富',
+          categoryId: 3,
+          sales: 890,
+          rating: 4.6,
+          favorites: 350
+        },
+        {
+          id: 9,
+          name: '紫菜蛋花汤',
+          price: 12.0,
+          imageUrl: '/images/dishes/zicaidanhuatang.jpg',
+          description: '清淡鲜美的紫菜蛋花汤，口感顺滑',
+          categoryId: 3,
+          sales: 760,
+          rating: 4.4,
+          favorites: 300
+        },
+        {
+          id: 10,
+          name: '冬瓜排骨汤',
+          price: 28.0,
+          imageUrl: '/images/dishes/dongguapaigutang.jpg',
+          description: '清热解腻的冬瓜排骨汤，汤鲜味美',
+          categoryId: 3,
+          sales: 640,
+          rating: 4.7,
+          favorites: 280
+        },
+
+        // 主食类 (categoryId: 4)
+        {
+          id: 11,
+          name: '扬州炒饭',
+          price: 18.0,
+          imageUrl: '/images/dishes/yangzhouchaofen.jpg',
+          description: '粒粒分明的扬州炒饭，配菜丰富',
+          categoryId: 4,
+          sales: 1120,
+          rating: 4.8,
+          favorites: 480
+        },
+        {
+          id: 12,
+          name: '蛋炒饭',
+          price: 12.0,
+          imageUrl: '/images/dishes/danchaofen.jpg',
+          description: '经典蛋炒饭，香喷喷的家常味道',
+          categoryId: 4,
+          sales: 950,
+          rating: 4.5,
+          favorites: 380
+        },
+        {
+          id: 13,
+          name: '牛肉面',
+          price: 22.0,
+          imageUrl: '/images/dishes/niuroumian.jpg',
+          description: '劲道面条配香浓牛肉汤，料足味美',
+          categoryId: 4,
+          sales: 820,
+          rating: 4.6,
+          favorites: 360
+        },
+
+        // 饮品类 (categoryId: 5)
+        {
+          id: 14,
+          name: '柠檬蜂蜜茶',
+          price: 15.0,
+          imageUrl: '/images/drinks/ningmengfengmicha.jpg',
+          description: '清香的柠檬配天然蜂蜜，酸甜可口',
+          categoryId: 5,
+          sales: 680,
+          rating: 4.5,
+          favorites: 320
+        },
+        {
+          id: 15,
+          name: '珍珠奶茶',
+          price: 18.0,
+          imageUrl: '/images/drinks/zhenzhunaicha.jpg',
+          description: '经典珍珠奶茶，Q弹珍珠配香浓奶茶',
+          categoryId: 5,
+          sales: 920,
+          rating: 4.7,
+          favorites: 450
+        },
+        {
+          id: 16,
+          name: '鲜榨橙汁',
+          price: 20.0,
+          imageUrl: '/images/drinks/xinzhachengzhi.jpg',
+          description: '新鲜橙子现榨，维C丰富',
+          categoryId: 5,
+          sales: 540,
+          rating: 4.6,
+          favorites: 280
+        },
+
+        // 甜品类 (categoryId: 6)
+        {
+          id: 17,
+          name: '提拉米苏',
+          price: 25.0,
+          imageUrl: '/images/desserts/tilamisu.jpg',
+          description: '经典意式甜品，层次丰富口感顺滑',
+          categoryId: 6,
+          sales: 420,
+          rating: 4.8,
+          favorites: 250
+        },
+        {
+          id: 18,
+          name: '芒果布丁',
+          price: 15.0,
+          imageUrl: '/images/desserts/mangguobuding.jpg',
+          description: '香甜芒果布丁，口感Q弹',
+          categoryId: 6,
+          sales: 380,
+          rating: 4.5,
+          favorites: 200
+        },
+        {
+          id: 19,
+          name: '红豆冰',
+          price: 12.0,
+          imageUrl: '/images/desserts/hongdoubing.jpg',
+          description: '清凉解暑的红豆冰，甜而不腻',
+          categoryId: 6,
+          sales: 320,
+          rating: 4.4,
+          favorites: 180
+        }
+      ]
+
+      // 初始显示所有菜品
+      this.filterDishesByCategory(0)
+
     } catch (error) {
       console.error('加载菜品失败:', error)
     } finally {
@@ -50,29 +314,126 @@ export struct MenuPage {
     }
   }
 
+  filterDishesByCategory(categoryId: number) {
+    if (categoryId === 0) {
+      // 显示所有菜品
+      this.dishes = [...this.allDishes]
+    } else {
+      // 按分类过滤菜品
+      this.dishes = this.allDishes.filter(dish => dish.categoryId === categoryId)
+    }
+  }
+
   onCategoryChange(categoryId: number) {
     this.selectedCategoryId = categoryId
-    this.loadDishes(categoryId === 0 ? undefined : categoryId)
+    this.filterDishesByCategory(categoryId)
+  }
+
+  // 搜索功能
+  onSearchChange(searchText: string) {
+    this.searchText = searchText
+    if (searchText.trim() === '') {
+      // 如果搜索框为空，显示当前分类的所有菜品
+      this.filterDishesByCategory(this.selectedCategoryId)
+    } else {
+      // 在当前分类的菜品中搜索
+      let filteredDishes = this.selectedCategoryId === 0 ?
+        this.allDishes :
+        this.allDishes.filter(dish => dish.categoryId === this.selectedCategoryId)
+
+      this.dishes = filteredDishes.filter(dish =>
+        dish.name.toLowerCase().includes(searchText.toLowerCase()) ||
+        (dish.description && dish.description.toLowerCase().includes(searchText.toLowerCase()))
+      )
+    }
   }
 
   build() {
-    Column() {
-      // 搜索栏
-      this.SearchBar()
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column() {
+        // 搜索栏
+        this.SearchBar()
 
-      Row() {
-        // 左侧分类列表
-        this.CategoryList()
+        Row() {
+          // 左侧分类列表
+          this.CategoryList()
 
-        // 右侧菜品列表
-        this.DishList()
+          // 右侧菜品列表
+          this.DishList()
+        }
+        .width('100%')
+        .layoutWeight(1)
       }
       .width('100%')
-      .layoutWeight(1)
+      .height('100%')
+
+      // 悬浮购物车按钮
+      this.CartFloatingButton()
     }
     .width('100%')
     .height('100%')
     .backgroundColor('#F5F5F5')
+  }
+
+  // 悬浮购物车按钮
+  @Builder CartFloatingButton() {
+    if (this.cartItemCount > 0) {
+      Button() {
+        Row() {
+          Stack() {
+            Circle({ width: 40, height: 40 })
+              .fill('#FF6B35')
+
+            Text('🛒')
+              .fontSize(20)
+
+            if (this.cartItemCount > 0) {
+              Text(`${this.cartItemCount > 99 ? '99+' : this.cartItemCount}`)
+                .fontSize(10)
+                .fontColor(Color.White)
+                .backgroundColor('#FF3D71')
+                .borderRadius(8)
+                .padding({ left: 4, right: 4, top: 1, bottom: 1 })
+                .position({ x: 28, y: -4 })
+            }
+          }
+          .margin({ right: 12 })
+
+          Column() {
+            Text(`¥${this.cartTotalPrice.toFixed(2)}`)
+              .fontSize(16)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(Color.White)
+            Text(`共${this.cartItemCount}件`)
+              .fontSize(10)
+              .fontColor('#FFE0B2')
+          }
+          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1)
+
+          Text('去结算')
+            .fontSize(14)
+            .fontColor(Color.White)
+            .fontWeight(FontWeight.Bold)
+            .margin({ left: 20 })
+        }
+        .padding({ left: 8, right: 16 })
+      }
+      .width('calc(100% - 32vp)')
+      .height(56)
+      .backgroundColor('#FF6B35')
+      .borderRadius(28)
+      .margin({ left: 16, right: 16, bottom: 16 })
+      .onClick(() => {
+        this.goToCart()
+      })
+      .shadow({
+        radius: 8,
+        color: '#4DFF6B35',
+        offsetX: 0,
+        offsetY: 4
+      })
+    }
   }
 
   @Builder SearchBar() {
@@ -85,8 +446,7 @@ export struct MenuPage {
           .borderRadius(18)
           .padding({ left: 16, right: 16 })
           .onChange((value: string) => {
-            this.searchText = value
-            // 实现搜索逻辑
+            this.onSearchChange(value)
           })
 
         Button('取消')
@@ -97,6 +457,7 @@ export struct MenuPage {
           .onClick(() => {
             this.showSearch = false
             this.searchText = ''
+            this.filterDishesByCategory(this.selectedCategoryId)
           })
       } else {
         Text('菜品列表')
@@ -161,6 +522,16 @@ export struct MenuPage {
       .height('100%')
       .justifyContent(FlexAlign.Center)
       .backgroundColor(Color.White)
+    } else if (this.dishes.length === 0) {
+      Column() {
+        Text('暂无菜品')
+          .fontSize(16)
+          .fontColor('#999999')
+      }
+      .width('100%')
+      .height('100%')
+      .justifyContent(FlexAlign.Center)
+      .backgroundColor(Color.White)
     } else {
       List({ scroller: this.scroller }) {
         ForEach(this.dishes, (dish: Dish) => {
@@ -208,7 +579,7 @@ export struct MenuPage {
           .width('100%')
 
         Row() {
-          Text(`销量${dish.sales}`)
+          Text(`销量${dish.sales || 0}`)
             .fontSize(12)
             .fontColor('#999999')
 
@@ -217,7 +588,7 @@ export struct MenuPage {
             .fontColor('#FFD700')
             .margin({ left: 12 })
 
-          Text(`${dish.rating}`)
+          Text(`${dish.rating || 0}`)
             .fontSize(12)
             .fontColor('#999999')
             .margin({ left: 2 })

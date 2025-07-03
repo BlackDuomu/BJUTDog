@@ -4,7 +4,12 @@
     "pages/MainPage",
     "pages/LoginPage",
     "pages/RegisterPage",
+    "pages/HomePage",
+    "pages/MenuPage",
+    "pages/RankPage",
+    "pages/OrderPage",
     "pages/CartPage",
+    "pages/CheckoutPage",
     "pages/AddressListPage",
     "pages/AddressEditPage",
     "pages/MapSelectPage"

@@ -129,7 +129,10 @@ export struct RankPage {
 
   addToCart(dish: Dish) {
     this.cartStore.addToCart(dish.id, dish.name, dish.image || '', dish.price)
-    promptAction.showToast({ message: `${dish.name} 已加入购物车` })
+    promptAction.showToast({
+      message: `${dish.name} 已加入购物车`,
+      duration: 1500
+    })
   }
 
   // 顶部标题栏
@@ -222,18 +225,30 @@ export struct RankPage {
               .fontWeight(FontWeight.Bold)
               .margin({ bottom: 8 })
 
-            // 柱子
-            Column()
-              .width(40)
-              .height(100)
-              .backgroundColor('#FFA726')
-              .borderRadius({ topLeft: 8, topRight: 8 })
+            // 柱子 - 使用动画效果
+            Stack() {
+              Column()
+                .width(40)
+                .height(100)
+                .backgroundColor('#FFE0B2')
+                .borderRadius({ topLeft: 8, topRight: 8 })
+
+              Column()
+                .width(40)
+                .height(100)
+                .backgroundColor('#FFA726')
+                .borderRadius({ topLeft: 8, topRight: 8 })
+                .animation({
+                  duration: 1000,
+                  curve: Curve.EaseInOut,
+                  delay: 200
+                })
+            }
 
             // 排名
             Row() {
-              Image($r('app.media.ic_rank_2'))
-                .width(24)
-                .height(24)
+              Text('🥈')
+                .fontSize(20)
               Text('2')
                 .fontSize(16)
                 .fontColor('#FFA726')
@@ -266,18 +281,30 @@ export struct RankPage {
               .fontWeight(FontWeight.Bold)
               .margin({ bottom: 8 })
 
-            // 柱子（最高）
-            Column()
-              .width(50)
-              .height(130)
-              .backgroundColor('#FF6B35')
-              .borderRadius({ topLeft: 8, topRight: 8 })
+            // 柱子（最高）- 使用动画效果
+            Stack() {
+              Column()
+                .width(50)
+                .height(130)
+                .backgroundColor('#FFCCBC')
+                .borderRadius({ topLeft: 8, topRight: 8 })
+
+              Column()
+                .width(50)
+                .height(130)
+                .backgroundColor('#FF6B35')
+                .borderRadius({ topLeft: 8, topRight: 8 })
+                .animation({
+                  duration: 1000,
+                  curve: Curve.EaseInOut,
+                  delay: 0
+                })
+            }
 
             // 排名
             Row() {
-              Image($r('app.media.ic_rank_1'))
-                .width(32)
-                .height(32)
+              Text('🥇')
+                .fontSize(24)
               Text('1')
                 .fontSize(20)
                 .fontColor('#FF6B35')
@@ -309,18 +336,30 @@ export struct RankPage {
               .fontWeight(FontWeight.Bold)
               .margin({ bottom: 8 })
 
-            // 柱子
-            Column()
-              .width(40)
-              .height(80)
-              .backgroundColor('#FFB74D')
-              .borderRadius({ topLeft: 8, topRight: 8 })
+            // 柱子 - 使用动画效果
+            Stack() {
+              Column()
+                .width(40)
+                .height(80)
+                .backgroundColor('#FFF3E0')
+                .borderRadius({ topLeft: 8, topRight: 8 })
+
+              Column()
+                .width(40)
+                .height(80)
+                .backgroundColor('#FFB74D')
+                .borderRadius({ topLeft: 8, topRight: 8 })
+                .animation({
+                  duration: 1000,
+                  curve: Curve.EaseInOut,
+                  delay: 400
+                })
+            }
 
             // 排名
             Row() {
-              Image($r('app.media.ic_rank_3'))
-                .width(24)
-                .height(24)
+              Text('🥉')
+                .fontSize(20)
               Text('3')
                 .fontSize(16)
                 .fontColor('#FFB74D')
@@ -340,7 +379,210 @@ export struct RankPage {
       .backgroundColor('#FFFFFF')
       .borderRadius(12)
       .margin({ top: 8, left: 16, right: 16, bottom: 16 })
+      .shadow({
+        radius: 8,
+        color: '#1A000000',
+        offsetX: 0,
+        offsetY: 2
+      })
     }
+  }
+
+  // 销量排行柱状图（显示所有菜品）
+  @Builder SalesBarChart() {
+    if (this.selectedTab === 0 && this.rankDishes.length > 0) {
+      Column() {
+        Row() {
+          Text('📊 销量数据分析')
+            .fontSize(16)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#333333')
+
+          Blank()
+
+          Text('单位：份')
+            .fontSize(12)
+            .fontColor('#999999')
+        }
+        .width('100%')
+        .margin({ bottom: 16 })
+
+        // 柱状图
+        Column() {
+          ForEach(this.rankDishes.slice(0, 8), (dish: Dish, index: number) => {
+            Row() {
+              // 排名
+              Text(`${index + 1}`)
+                .fontSize(14)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(index < 3 ? '#FF6B35' : '#666666')
+                .width(20)
+                .textAlign(TextAlign.Center)
+
+              // 菜品名称
+              Text(dish.name)
+                .fontSize(14)
+                .fontColor('#333333')
+                .width(80)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .margin({ left: 8 })
+
+              // 柱状图条
+              Stack({ alignContent: Alignment.Start }) {
+                // 背景条
+                Rect()
+                  .width(150)
+                  .height(20)
+                  .fill('#F5F5F5')
+                  .borderRadius(10)
+
+                // 数据条
+                Rect()
+                  .width(this.calculateBarWidth(dish.sales || 0))
+                  .height(20)
+                  .fill(this.getBarColor(index))
+                  .borderRadius(10)
+                  .animation({
+                    duration: 800,
+                    curve: Curve.EaseInOut,
+                    delay: index * 100
+                  })
+              }
+              .layoutWeight(1)
+              .margin({ left: 12, right: 12 })
+
+              // 销量数值
+              Text(`${dish.sales || 0}`)
+                .fontSize(12)
+                .fontColor('#666666')
+                .width(50)
+                .textAlign(TextAlign.End)
+            }
+            .width('100%')
+            .padding({ top: 8, bottom: 8 })
+            .alignItems(VerticalAlign.Center)
+          })
+        }
+        .width('100%')
+      }
+      .width('100%')
+      .padding(16)
+      .backgroundColor('#FFFFFF')
+      .borderRadius(12)
+      .margin({ top: 8, left: 16, right: 16, bottom: 16 })
+      .shadow({
+        radius: 8,
+        color: '#1A000000',
+        offsetX: 0,
+        offsetY: 2
+      })
+    }
+  }
+
+  // 计算柱状图宽度
+  calculateBarWidth(sales: number): number {
+    if (this.rankDishes.length === 0) return 0
+    const maxSales = Math.max(...this.rankDishes.map(dish => dish.sales || 0))
+    return maxSales > 0 ? (sales / maxSales) * 150 : 0
+  }
+
+  // 获取柱状图颜色
+  getBarColor(index: number): string {
+    const colors = [
+      '#FF6B35', // 第一名 - 橙红色
+      '#FF8A65', // 第二名 - 橙色
+      '#FFB74D', // 第三名 - 黄色
+      '#81C784', // 第四名 - 绿色
+      '#64B5F6', // 第五名 - 蓝色
+      '#BA68C8', // 第六名 - 紫色
+      '#F06292', // 第七名 - 粉色
+      '#90A4AE'  // 第八名 - 灰色
+    ]
+    return colors[index] || '#CCCCCC'
+  }
+
+  // 销量统计信息
+  @Builder SalesStatistics() {
+    if (this.selectedTab === 0 && this.rankDishes.length > 0) {
+      Column() {
+        Text('📈 销量统计')
+          .fontSize(16)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#333333')
+          .margin({ bottom: 16 })
+
+        Row() {
+          Column() {
+            Text('总销量')
+              .fontSize(12)
+              .fontColor('#999999')
+            Text(`${this.getTotalSales()}`)
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FF6B35')
+              .margin({ top: 4 })
+          }
+          .alignItems(HorizontalAlign.Center)
+          .layoutWeight(1)
+
+          Column() {
+            Text('平均销量')
+              .fontSize(12)
+              .fontColor('#999999')
+            Text(`${this.getAverageSales()}`)
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#4CAF50')
+              .margin({ top: 4 })
+          }
+          .alignItems(HorizontalAlign.Center)
+          .layoutWeight(1)
+
+          Column() {
+            Text('最高销量')
+              .fontSize(12)
+              .fontColor('#999999')
+            Text(`${this.getMaxSales()}`)
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#2196F3')
+              .margin({ top: 4 })
+          }
+          .alignItems(HorizontalAlign.Center)
+          .layoutWeight(1)
+        }
+        .width('100%')
+      }
+      .width('100%')
+      .padding(16)
+      .backgroundColor('#FFFFFF')
+      .borderRadius(12)
+      .margin({ top: 8, left: 16, right: 16, bottom: 16 })
+      .shadow({
+        radius: 8,
+        color: '#1A000000',
+        offsetX: 0,
+        offsetY: 2
+      })
+    }
+  }
+
+  // 获取总销量
+  getTotalSales(): number {
+    return this.rankDishes.reduce((total, dish) => total + (dish.sales || 0), 0)
+  }
+
+  // 获取平均销量
+  getAverageSales(): number {
+    if (this.rankDishes.length === 0) return 0
+    return Math.round(this.getTotalSales() / this.rankDishes.length)
+  }
+
+  // 获取最高销量
+  getMaxSales(): number {
+    if (this.rankDishes.length === 0) return 0
+    return Math.max(...this.rankDishes.map(dish => dish.sales || 0))
   }
 
   // 排行榜列表项
@@ -439,16 +681,69 @@ export struct RankPage {
       .alignItems(HorizontalAlign.Start)
 
       // 加入购物车按钮
-      Button('加入')
-        .fontSize(12)
-        .fontColor('#FFFFFF')
-        .backgroundColor('#FF6B35')
-        .borderRadius(16)
+      if (this.cartStore.getDishQuantity(dish.id) === 0) {
+        Button() {
+          Row() {
+            Text('+')
+              .fontSize(12)
+              .fontColor(Color.White)
+              .fontWeight(FontWeight.Bold)
+            Text(' 加入')
+              .fontSize(10)
+              .fontColor(Color.White)
+              .margin({ left: 2 })
+          }
+        }
         .width(60)
         .height(32)
+        .backgroundColor('#FF6B35')
+        .borderRadius(16)
         .onClick(() => {
           this.addToCart(dish)
         })
+      } else {
+        Row() {
+          Button('-')
+            .width(24)
+            .height(24)
+            .fontSize(12)
+            .fontColor('#FF6B35')
+            .backgroundColor(Color.White)
+            .border({ width: 1, color: '#FF6B35' })
+            .borderRadius(12)
+            .onClick(() => {
+              this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
+              if (this.cartStore.getDishQuantity(dish.id) === 0) {
+                promptAction.showToast({
+                  message: `${dish.name} 已从购物车移除`,
+                  duration: 1000
+                })
+              }
+            })
+
+          Text(`${this.cartStore.getDishQuantity(dish.id)}`)
+            .fontSize(12)
+            .fontColor('#333333')
+            .fontWeight(FontWeight.Bold)
+            .margin({ left: 6, right: 6 })
+
+          Button('+')
+            .width(24)
+            .height(24)
+            .fontSize(12)
+            .fontColor(Color.White)
+            .backgroundColor('#FF6B35')
+            .borderRadius(12)
+            .onClick(() => {
+              this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
+              promptAction.showToast({
+                message: `${dish.name} 数量已增加`,
+                duration: 1000
+              })
+            })
+        }
+        .alignItems(VerticalAlign.Center)
+      }
     }
     .width('100%')
     .padding({ left: 16, right: 16, top: 12, bottom: 12 })
@@ -521,16 +816,29 @@ export struct RankPage {
         .justifyContent(FlexAlign.Center)
       } else {
         Refresh({ refreshing: this.refreshing }) {
-          List() {
-            ForEach(this.rankDishes, (dish: Dish, index: number) => {
-              ListItem() {
-                this.RankListItem(dish, index)
+          Scroll() {
+            Column() {
+              // 销量排行的可视化图表
+              if (this.selectedTab === 0) {
+                this.SalesTopThree()
+                this.SalesBarChart()
+                this.SalesStatistics()
               }
-            })
+
+              // 排行榜列表
+              List() {
+                ForEach(this.rankDishes, (dish: Dish, index: number) => {
+                  ListItem() {
+                    this.RankListItem(dish, index)
+                  }
+                })
+              }
+              .width('100%')
+              .layoutWeight(1)
+              .divider({ strokeWidth: 1, color: '#F0F0F0' })
+            }
           }
-          .width('100%')
-          .layoutWeight(1)
-          .divider({ strokeWidth: 1, color: '#F0F0F0' })
+          .scrollBar(BarState.Off)
         }
         .onRefreshing(() => {
           this.onRefresh()
