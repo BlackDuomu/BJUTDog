@@ -251,12 +251,12 @@ export struct MenuPage {
       Button('+')
         .width(32)
         .height(32)
-        .fontSize(18)
+        .fontSize(16)
         .fontColor(Color.White)
         .backgroundColor('#FF6B35')
         .borderRadius(16)
         .onClick(() => {
-          this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl, dish.price)
+          this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || '', dish.price)
         })
     } else {
       Row() {

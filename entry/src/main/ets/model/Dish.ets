@@ -4,14 +4,14 @@
 export interface Dish {
   id: number;
   name: string;
-  description: string;
   price: number;
-  imageUrl: string;
+  image?: string;
+  imageUrl?: string;
+  description?: string;
   categoryId: number;
-  categoryName?: string;
-  status: number;
-  sales: number;
-  rating: number;
+  sales?: number;
+  rating?: number;
+  favorites?: number;
 }
 
 /**

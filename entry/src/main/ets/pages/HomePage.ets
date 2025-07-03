@@ -262,7 +262,7 @@ export struct HomePage {
           .borderRadius({ topLeft: 8, topRight: 8 })
 
         // 热销标签
-        if (dish.sales > 100) {
+        if ((dish.sales || 0) > 100) {
           Text('热销')
             .fontSize(10)
             .fontColor(Color.White)
@@ -350,7 +350,7 @@ export struct HomePage {
         .backgroundColor('#FF6B35')
         .borderRadius(14)
         .onClick(() => {
-          this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl, dish.price)
+          this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || '', dish.price)
         })
     } else {
       Row() {

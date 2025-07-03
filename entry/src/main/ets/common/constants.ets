@@ -85,8 +85,8 @@ class ApiEndpointsClass {
  * 环境配置类
  */
 class EnvConfigClass {
-  DEVELOPMENT: string = 'http://localhost:8081'
-  PRODUCTION: string = 'https://your-production-api.com'
+  DEVELOPMENT: string = 'http://169.254.101.43:8081/api'
+  PRODUCTION: string = 'https://your-production-api.com/api'
   CURRENT: string = 'DEVELOPMENT' // 当前使用的环境
 
   getCurrentUrl(): string {

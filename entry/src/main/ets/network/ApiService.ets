@@ -4,6 +4,7 @@ import { Banner } from '../model/Banner';
 import { Dish } from '../model/Dish';
 import { User, LoginRequest, RegisterRequest } from '../model/User';
 import { Order } from '../model/Order';
+import { EnvConfig } from '../common/constants';
 
 /**
  * 订单提交数据接口
@@ -34,7 +35,7 @@ interface LoginResponseData {
  * API服务类
  */
 export class ApiService {
-  private static readonly BASE_URL = 'http://169.254.101.43:8081/api';
+  private static readonly BASE_URL = EnvConfig.getCurrentUrl();
 
   /**
    * 发送HTTP请求

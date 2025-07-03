@@ -4,6 +4,9 @@
     "pages/MainPage",
     "pages/LoginPage",
     "pages/RegisterPage",
-    "pages/CartPage"
+    "pages/CartPage",
+    "pages/AddressListPage",
+    "pages/AddressEditPage",
+    "pages/MapSelectPage"
   ]
 }

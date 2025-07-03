@@ -134,7 +134,7 @@ export struct MyPage {
       })
 
       this.MenuItem('地址管理', $r('app.media.ic_address'), () => {
-        router.pushUrl({ url: 'pages/AddressPage' })
+        router.pushUrl({ url: 'pages/AddressListPage' })
       })
 
       this.MenuItem('优惠券', $r('app.media.ic_coupon'), () => {

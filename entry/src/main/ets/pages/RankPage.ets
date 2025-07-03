@@ -2,6 +2,7 @@ import { Dish } from '../model/Dish'
 import { ApiService } from '../network/ApiService'
 import { CartStore } from '../store/CartStore'
 import router from '@ohos.router'
+import promptAction from '@ohos.promptAction'
 
 @Entry
 @Component
@@ -20,16 +21,99 @@ export struct RankPage {
   async loadRankData() {
     try {
       this.isLoading = true
-      const result = await ApiService.getDishRank()
 
-      if (result.code === 200) {
-        this.rankDishes = result.data || []
-      }
+      // 模拟排行数据（实际应用中从API获取）
+      const mockData: Dish[] = [
+        {
+          id: 1,
+          name: '红烧肉',
+          price: 28.0,
+          image: '/images/dishes/hongshaorou.jpg',
+          description: '肥而不腻的经典红烧肉',
+          categoryId: 1,
+          sales: 1250,
+          rating: 4.8,
+          favorites: 520
+        },
+        {
+          id: 2,
+          name: '宫保鸡丁',
+          price: 25.0,
+          image: '/images/dishes/gongbaojiding.jpg',
+          description: '川菜经典，香辣可口',
+          categoryId: 1,
+          sales: 980,
+          rating: 4.7,
+          favorites: 430
+        },
+        {
+          id: 3,
+          name: '麻婆豆腐',
+          price: 18.0,
+          image: '/images/dishes/mapodoufu.jpg',
+          description: '麻辣鲜香的四川名菜',
+          categoryId: 1,
+          sales: 850,
+          rating: 4.6,
+          favorites: 380
+        },
+        {
+          id: 4,
+          name: '糖醋里脊',
+          price: 26.0,
+          image: '/images/dishes/tangculiji.jpg',
+          description: '酸甜可口，老少皆宜',
+          categoryId: 1,
+          sales: 720,
+          rating: 4.9,
+          favorites: 450
+        },
+        {
+          id: 5,
+          name: '鱼香肉丝',
+          price: 22.0,
+          image: '/images/dishes/yuxiangrousi.jpg',
+          description: '经典川菜，口感丰富',
+          categoryId: 1,
+          sales: 650,
+          rating: 4.5,
+          favorites: 320
+        },
+        {
+          id: 6,
+          name: '蒜蓉白菜',
+          price: 12.0,
+          image: '/images/dishes/suanrongbaicai.jpg',
+          description: '清爽素菜，营养健康',
+          categoryId: 2,
+          sales: 580,
+          rating: 4.4,
+          favorites: 280
+        }
+      ];
+
+      // 根据选中的tab排序数据
+      this.rankDishes = this.sortDishes(mockData)
+
     } catch (error) {
       console.error('加载排行数据失败:', error)
+      promptAction.showToast({ message: '加载失败，请重试' })
     } finally {
       this.isLoading = false
       this.refreshing = false
+    }
+  }
+
+  sortDishes(dishes: Dish[]): Dish[] {
+    switch (this.selectedTab) {
+      case 0: // 销量排行
+        return dishes.sort((a, b) => (b.sales || 0) - (a.sales || 0))
+      case 1: // 评分排行
+        return dishes.sort((a, b) => (b.rating || 0) - (a.rating || 0))
+      case 2: // 收藏排行
+        return dishes.sort((a, b) => (b.favorites || 0) - (a.favorites || 0))
+      default:
+        return dishes
     }
   }
 
@@ -40,50 +124,42 @@ export struct RankPage {
 
   onTabChange(index: number) {
     this.selectedTab = index
-    // 根据不同tab加载不同排行数据
     this.loadRankData()
   }
 
-  build() {
-    Column() {
-      // 顶部标题栏
-      this.TitleBar()
-
-      // Tab栏
-      this.TabBar()
-
-      // 排行内容
-      if (this.isLoading && !this.refreshing) {
-        this.LoadingView()
-      } else {
-        this.RankContent()
-      }
-    }
-    .width('100%')
-    .height('100%')
-    .backgroundColor('#F5F5F5')
+  addToCart(dish: Dish) {
+    this.cartStore.addToCart(dish.id, dish.name, dish.image || '', dish.price)
+    promptAction.showToast({ message: `${dish.name} 已加入购物车` })
   }
 
+  // 顶部标题栏
   @Builder TitleBar() {
     Row() {
-      Text('热销排行榜')
+      Image($r('app.media.ic_back'))
+        .width(24)
+        .height(24)
+        .onClick(() => {
+          router.back()
+        })
+
+      Text('排行榜')
         .fontSize(18)
         .fontWeight(FontWeight.Bold)
+        .layoutWeight(1)
+        .textAlign(TextAlign.Center)
         .fontColor('#333333')
 
       Blank()
-
-      Image($r('app.media.ic_trophy'))
         .width(24)
-        .height(24)
-        .fillColor('#FFD700')
     }
     .width('100%')
     .height(56)
     .padding({ left: 16, right: 16 })
-    .backgroundColor(Color.White)
+    .backgroundColor('#FFFFFF')
+    .border({ width: { bottom: 1 }, color: '#F0F0F0' })
   }
 
+  // Tab选项卡
   @Builder TabBar() {
     Row() {
       ForEach(this.tabTitles, (title: string, index: number) => {
@@ -91,208 +167,378 @@ export struct RankPage {
           Text(title)
             .fontSize(16)
             .fontColor(this.selectedTab === index ? '#FF6B35' : '#666666')
-            .fontWeight(this.selectedTab === index ? FontWeight.Medium : FontWeight.Normal)
+            .fontWeight(this.selectedTab === index ? FontWeight.Bold : FontWeight.Normal)
 
           if (this.selectedTab === index) {
-            Divider()
-              .width(40)
+            Rect()
+              .width(30)
               .height(3)
-              .color('#FF6B35')
+              .fill('#FF6B35')
+              .radius(1.5)
               .margin({ top: 8 })
           }
         }
         .layoutWeight(1)
-        .height(48)
-        .justifyContent(FlexAlign.Center)
-        .onClick(() => this.onTabChange(index))
+        .padding({ top: 16, bottom: 16 })
+        .onClick(() => {
+          this.onTabChange(index)
+        })
       })
     }
     .width('100%')
-    .backgroundColor(Color.White)
-    .margin({ bottom: 8 })
+    .backgroundColor('#FFFFFF')
+    .border({ width: { bottom: 1 }, color: '#F0F0F0' })
   }
 
-  @Builder RankContent() {
-    Refresh({ refreshing: this.refreshing, offset: 120, friction: 100 }) {
-      List() {
-        ForEach(this.rankDishes, (dish: Dish, index: number) => {
-          ListItem() {
-            this.RankItem(dish, index + 1)
+  // 销量榜前三名柱状图
+  @Builder SalesTopThree() {
+    if (this.selectedTab === 0 && this.rankDishes.length >= 3) {
+      Column() {
+        Text('🏆 销量冠军榜')
+          .fontSize(18)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#333333')
+          .margin({ bottom: 20 })
+
+        Row() {
+          // 第二名
+          Column() {
+            Image($r('app.media.default_dish'))
+              .width(60)
+              .height(60)
+              .borderRadius(30)
+              .margin({ bottom: 8 })
+
+            Text(this.rankDishes[1]?.name || '')
+              .fontSize(12)
+              .fontColor('#333333')
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .margin({ bottom: 8 })
+
+            Text(`${this.rankDishes[1]?.sales || 0}`)
+              .fontSize(14)
+              .fontColor('#FF6B35')
+              .fontWeight(FontWeight.Bold)
+              .margin({ bottom: 8 })
+
+            // 柱子
+            Column()
+              .width(40)
+              .height(100)
+              .backgroundColor('#FFA726')
+              .borderRadius({ topLeft: 8, topRight: 8 })
+
+            // 排名
+            Row() {
+              Image($r('app.media.ic_rank_2'))
+                .width(24)
+                .height(24)
+              Text('2')
+                .fontSize(16)
+                .fontColor('#FFA726')
+                .fontWeight(FontWeight.Bold)
+            }
+            .margin({ top: 8 })
           }
-        })
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Center)
+
+          // 第一名（最高）
+          Column() {
+            Image($r('app.media.default_dish'))
+              .width(80)
+              .height(80)
+              .borderRadius(40)
+              .margin({ bottom: 8 })
+
+            Text(this.rankDishes[0]?.name || '')
+              .fontSize(14)
+              .fontColor('#333333')
+              .fontWeight(FontWeight.Bold)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .margin({ bottom: 8 })
+
+            Text(`${this.rankDishes[0]?.sales || 0}`)
+              .fontSize(16)
+              .fontColor('#FF6B35')
+              .fontWeight(FontWeight.Bold)
+              .margin({ bottom: 8 })
+
+            // 柱子（最高）
+            Column()
+              .width(50)
+              .height(130)
+              .backgroundColor('#FF6B35')
+              .borderRadius({ topLeft: 8, topRight: 8 })
+
+            // 排名
+            Row() {
+              Image($r('app.media.ic_rank_1'))
+                .width(32)
+                .height(32)
+              Text('1')
+                .fontSize(20)
+                .fontColor('#FF6B35')
+                .fontWeight(FontWeight.Bold)
+            }
+            .margin({ top: 8 })
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Center)
+
+          // 第三名
+          Column() {
+            Image($r('app.media.default_dish'))
+              .width(60)
+              .height(60)
+              .borderRadius(30)
+              .margin({ bottom: 8 })
+
+            Text(this.rankDishes[2]?.name || '')
+              .fontSize(12)
+              .fontColor('#333333')
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .margin({ bottom: 8 })
+
+            Text(`${this.rankDishes[2]?.sales || 0}`)
+              .fontSize(14)
+              .fontColor('#FF6B35')
+              .fontWeight(FontWeight.Bold)
+              .margin({ bottom: 8 })
+
+            // 柱子
+            Column()
+              .width(40)
+              .height(80)
+              .backgroundColor('#FFB74D')
+              .borderRadius({ topLeft: 8, topRight: 8 })
+
+            // 排名
+            Row() {
+              Image($r('app.media.ic_rank_3'))
+                .width(24)
+                .height(24)
+              Text('3')
+                .fontSize(16)
+                .fontColor('#FFB74D')
+                .fontWeight(FontWeight.Bold)
+            }
+            .margin({ top: 8 })
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Center)
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Bottom)
+        .padding({ left: 20, right: 20 })
       }
-      .backgroundColor(Color.White)
-      .divider({
-        strokeWidth: 1,
-        color: '#F0F0F0',
-        startMargin: 70,
-        endMargin: 16
-      })
+      .width('100%')
+      .padding(20)
+      .backgroundColor('#FFFFFF')
+      .borderRadius(12)
+      .margin({ top: 8, left: 16, right: 16, bottom: 16 })
     }
-    .onStateChange((refreshStatus: RefreshStatus) => {
-      if (refreshStatus === RefreshStatus.Refresh) {
-        this.onRefresh()
-      }
-    })
-    .onRefreshing(() => {
-      this.onRefresh()
-    })
   }
 
-  @Builder RankItem(dish: Dish, rank: number) {
+  // 排行榜列表项
+  @Builder RankListItem(dish: Dish, index: number) {
     Row() {
       // 排名
-      this.RankNumber(rank)
+      Stack() {
+        if (index < 3) {
+          Image(index === 0 ? $r('app.media.ic_rank_1') :
+                index === 1 ? $r('app.media.ic_rank_2') :
+                $r('app.media.ic_rank_3'))
+            .width(32)
+            .height(32)
+        } else {
+          Circle({ width: 32, height: 32 })
+            .fill('#F5F5F5')
+
+          Text(`${index + 1}`)
+            .fontSize(14)
+            .fontColor('#999999')
+            .fontWeight(FontWeight.Bold)
+        }
+      }
+      .width(32)
+      .height(32)
+      .margin({ right: 12 })
 
       // 菜品图片
-      Image(dish.imageUrl || $r('app.media.default_dish'))
+      Image($r('app.media.default_dish'))
         .width(60)
         .height(60)
-        .objectFit(ImageFit.Cover)
         .borderRadius(8)
-        .margin({ left: 12 })
+        .margin({ right: 12 })
 
       // 菜品信息
       Column() {
         Text(dish.name)
           .fontSize(16)
-          .fontWeight(FontWeight.Medium)
           .fontColor('#333333')
+          .fontWeight(FontWeight.Medium)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .width('100%')
+          .alignSelf(ItemAlign.Start)
+
+        Text(dish.description || '')
+          .fontSize(12)
+          .fontColor('#999999')
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .margin({ top: 4 })
+          .alignSelf(ItemAlign.Start)
 
         Row() {
-          Text(`¥${dish.price.toFixed(2)}`)
-            .fontSize(14)
+          Text(`￥${dish.price}`)
+            .fontSize(16)
             .fontColor('#FF6B35')
-            .fontWeight(FontWeight.Medium)
+            .fontWeight(FontWeight.Bold)
 
-          Text(`销量${dish.sales}`)
-            .fontSize(12)
-            .fontColor('#999999')
-            .margin({ left: 12 })
+          Blank()
 
-          Text('★')
-            .fontSize(12)
-            .fontColor('#FFD700')
-            .margin({ left: 12 })
-
-          Text(`${dish.rating}`)
-            .fontSize(12)
-            .fontColor('#999999')
-            .margin({ left: 2 })
+          // 根据不同tab显示不同数据
+          if (this.selectedTab === 0) { // 销量排行
+            Row() {
+              Text('销量: ')
+                .fontSize(12)
+                .fontColor('#999999')
+              Text(`${dish.sales || 0}`)
+                .fontSize(12)
+                .fontColor('#FF6B35')
+                .fontWeight(FontWeight.Bold)
+            }
+          } else if (this.selectedTab === 1) { // 评分排行
+            Row() {
+              Text('⭐')
+                .fontSize(12)
+              Text(`${dish.rating || 0}`)
+                .fontSize(12)
+                .fontColor('#FF6B35')
+                .fontWeight(FontWeight.Bold)
+            }
+          } else { // 收藏排行
+            Row() {
+              Text('❤️')
+                .fontSize(12)
+              Text(`${dish.favorites || 0}`)
+                .fontSize(12)
+                .fontColor('#FF6B35')
+                .fontWeight(FontWeight.Bold)
+            }
+          }
         }
-        .margin({ top: 8 })
         .width('100%')
+        .margin({ top: 8 })
       }
       .layoutWeight(1)
-      .margin({ left: 12 })
       .alignItems(HorizontalAlign.Start)
 
-      // 添加购物车按钮
-      this.AddToCartButton(dish)
+      // 加入购物车按钮
+      Button('加入')
+        .fontSize(12)
+        .fontColor('#FFFFFF')
+        .backgroundColor('#FF6B35')
+        .borderRadius(16)
+        .width(60)
+        .height(32)
+        .onClick(() => {
+          this.addToCart(dish)
+        })
     }
     .width('100%')
-    .height(80)
-    .padding({ left: 16, right: 16 })
-    .alignItems(VerticalAlign.Center)
-    .onClick(() => {
-      // 跳转到菜品详情
-      router.pushUrl({
-        url: 'pages/DishDetailPage',
-        params: { dishId: dish.id }
-      })
-    })
+    .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+    .backgroundColor('#FFFFFF')
   }
 
-  @Builder RankNumber(rank: number) {
-    if (rank <= 3) {
-      Stack() {
-        Image(rank === 1 ? $r('app.media.ic_rank_1') :
-          rank === 2 ? $r('app.media.ic_rank_2') : $r('app.media.ic_rank_3'))
-          .width(32)
-          .height(32)
-
-        Text(`${rank}`)
-          .fontSize(14)
-          .fontColor(Color.White)
-          .fontWeight(FontWeight.Bold)
-      }
-    } else {
-      Text(`${rank}`)
-        .fontSize(16)
-        .fontColor('#666666')
-        .fontWeight(FontWeight.Medium)
-        .width(32)
-        .height(32)
-        .textAlign(TextAlign.Center)
-        .backgroundColor('#F0F0F0')
-        .borderRadius(16)
-    }
-  }
-
-  @Builder AddToCartButton(dish: Dish) {
-    if (this.cartStore.getDishQuantity(dish.id) === 0) {
-      Button('+')
-        .width(28)
-        .height(28)
-        .fontSize(16)
-        .fontColor(Color.White)
-        .backgroundColor('#FF6B35')
-        .borderRadius(14)
-        .onClick(() => {
-          this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl, dish.price)
-        })
-    } else {
-      Row() {
-        Button('-')
-          .width(24)
-          .height(24)
-          .fontSize(14)
-          .fontColor('#FF6B35')
-          .backgroundColor(Color.White)
-          .border({ width: 1, color: '#FF6B35' })
-          .borderRadius(12)
-          .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
-          })
-
-        Text(`${this.cartStore.getDishQuantity(dish.id)}`)
-          .fontSize(14)
-          .fontColor('#333333')
-          .margin({ left: 8, right: 8 })
-          .minFontSize(12)
-
-        Button('+')
-          .width(24)
-          .height(24)
-          .fontSize(14)
-          .fontColor(Color.White)
-          .backgroundColor('#FF6B35')
-          .borderRadius(12)
-          .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
-          })
-      }
-    }
-  }
-
-  @Builder LoadingView() {
+  // 排行榜列表
+  @Builder RankList() {
     Column() {
-      LoadingProgress()
-        .width(40)
-        .height(40)
-        .color('#FF6B35')
+      if (this.isLoading) {
+        Column() {
+          LoadingProgress()
+            .width(40)
+            .height(40)
+            .color('#FF6B35')
 
-      Text('加载中...')
-        .fontSize(14)
-        .fontColor('#666666')
-        .margin({ top: 8 })
+          Text('加载中...')
+            .fontSize(14)
+            .fontColor('#999999')
+            .margin({ top: 12 })
+        }
+        .width('100%')
+        .height(100)
+        .justifyContent(FlexAlign.Center)
+      } else if (this.rankDishes.length === 0) {
+        Column() {
+          Image($r('app.media.ic_empty'))
+            .width(80)
+            .height(80)
+            .opacity(0.6)
+
+          Text('暂无排行数据')
+            .fontSize(16)
+            .fontColor('#999999')
+            .margin({ top: 16 })
+        }
+        .width('100%')
+        .height(200)
+        .justifyContent(FlexAlign.Center)
+      } else {
+        // 显示前三名柱状图（仅销量榜）
+        this.SalesTopThree()
+
+        // 显示完整列表
+        ForEach(this.rankDishes, (dish: Dish, index: number) => {
+          this.RankListItem(dish, index)
+        })
+      }
+    }
+  }
+
+  build() {
+    Column() {
+      this.TitleBar()
+      this.TabBar()
+
+      if (this.isLoading) {
+        Column() {
+          LoadingProgress()
+            .width(40)
+            .height(40)
+            .color('#FF6B35')
+          Text('加载中...')
+            .fontSize(14)
+            .fontColor('#999999')
+            .margin({ top: 12 })
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+      } else {
+        Refresh({ refreshing: this.refreshing }) {
+          List() {
+            ForEach(this.rankDishes, (dish: Dish, index: number) => {
+              ListItem() {
+                this.RankListItem(dish, index)
+              }
+            })
+          }
+          .width('100%')
+          .layoutWeight(1)
+          .divider({ strokeWidth: 1, color: '#F0F0F0' })
+        }
+        .onRefreshing(() => {
+          this.onRefresh()
+        })
+      }
     }
     .width('100%')
     .height('100%')
-    .justifyContent(FlexAlign.Center)
-    .backgroundColor(Color.White)
+    .backgroundColor('#F5F5F5')
   }
 }
