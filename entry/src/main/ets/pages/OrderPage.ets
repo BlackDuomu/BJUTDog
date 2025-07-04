@@ -62,7 +62,7 @@ export struct OrderPage {
       // Tab栏
       this.TabBar()
 
-      // 订单内容
+      // 订单内容 - 使用layoutWeight让内容区域占用剩余空间
       if (this.isLoading && !this.refreshing) {
         this.LoadingView()
       } else if (this.orders.length === 0) {
@@ -368,12 +368,12 @@ export struct OrderPage {
         .onClick(() => {
           // 跳转到点餐页面
           router.pushUrl({
-            url: 'pages/MenuPage'
+            url: 'pages/MenuPageNew'
           })
         })
     }
     .width('100%')
-    .height('100%')
+    .layoutWeight(1)  // 使用layoutWeight替代height: '100%'
     .justifyContent(FlexAlign.Center)
     .backgroundColor(Color.White)
   }

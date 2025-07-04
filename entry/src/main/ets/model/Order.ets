@@ -32,7 +32,7 @@ export interface OrderItem {
 export interface CartItem {
   dishId: number;
   dishName: string;
-  dishImage: string;
+  dishImage: Resource | string;
   price: number;
   quantity: number;
 }

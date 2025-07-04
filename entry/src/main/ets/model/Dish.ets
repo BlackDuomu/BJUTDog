@@ -5,8 +5,7 @@ export interface Dish {
   id: number;
   name: string;
   price: number;
-  image?: string;
-  imageUrl?: string;
+  imageUrl?: Resource
   description?: string;
   categoryId: number;
   sales?: number;

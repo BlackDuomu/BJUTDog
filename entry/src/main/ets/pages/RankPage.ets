@@ -11,11 +11,16 @@ export struct RankPage {
   @State isLoading: boolean = true
   @State refreshing: boolean = false
   @State selectedTab: number = 0
+  @State cartUpdateTrigger: number = 0  // 添加���发器状态，用于强制UI更新
   private cartStore: CartStore = CartStore.getInstance()
   private tabTitles: string[] = ['销量排行', '评分排行', '收藏排行']
 
   aboutToAppear() {
     this.loadRankData()
+    // 监听购物车变化
+    this.cartStore.addListener(() => {
+      this.cartUpdateTrigger = Date.now()
+    })
   }
 
   async loadRankData() {
@@ -28,7 +33,7 @@ export struct RankPage {
           id: 1,
           name: '红烧肉',
           price: 28.0,
-          image: '/images/dishes/hongshaorou.jpg',
+          imageUrl: $r('app.media.hongshaorou'),
           description: '肥而不腻的经典红烧肉',
           categoryId: 1,
           sales: 1250,
@@ -39,7 +44,7 @@ export struct RankPage {
           id: 2,
           name: '宫保鸡丁',
           price: 25.0,
-          image: '/images/dishes/gongbaojiding.jpg',
+          imageUrl: $r('app.media.gongbaojiding'),
           description: '川菜经典，香辣可口',
           categoryId: 1,
           sales: 980,
@@ -50,7 +55,7 @@ export struct RankPage {
           id: 3,
           name: '麻婆豆腐',
           price: 18.0,
-          image: '/images/dishes/mapodoufu.jpg',
+          imageUrl: $r('app.media.mapodoufu'),
           description: '麻辣鲜香的四川名菜',
           categoryId: 1,
           sales: 850,
@@ -61,7 +66,7 @@ export struct RankPage {
           id: 4,
           name: '糖醋里脊',
           price: 26.0,
-          image: '/images/dishes/tangculiji.jpg',
+          imageUrl: $r('app.media.tangculiji'),
           description: '酸甜可口，老少皆宜',
           categoryId: 1,
           sales: 720,
@@ -72,7 +77,7 @@ export struct RankPage {
           id: 5,
           name: '鱼香肉丝',
           price: 22.0,
-          image: '/images/dishes/yuxiangrousi.jpg',
+          imageUrl: $r('app.media.yuxiangrousi'),
           description: '经典川菜，口感丰富',
           categoryId: 1,
           sales: 650,
@@ -83,7 +88,7 @@ export struct RankPage {
           id: 6,
           name: '蒜蓉白菜',
           price: 12.0,
-          image: '/images/dishes/suanrongbaicai.jpg',
+          imageUrl: $r('app.media.suanrongbaicai'),
           description: '清爽素菜，营养健康',
           categoryId: 2,
           sales: 580,
@@ -128,7 +133,7 @@ export struct RankPage {
   }
 
   addToCart(dish: Dish) {
-    this.cartStore.addToCart(dish.id, dish.name, dish.image || '', dish.price)
+    this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || $r('app.media.app_foreground'), dish.price)
     promptAction.showToast({
       message: `${dish.name} 已加入购物车`,
       duration: 1500
@@ -490,7 +495,7 @@ export struct RankPage {
   // 获取柱状图颜色
   getBarColor(index: number): string {
     const colors = [
-      '#FF6B35', // 第一名 - 橙红色
+      '#FF6B35', // 第一名 - 橙红��
       '#FF8A65', // 第二名 - 橙色
       '#FFB74D', // 第三名 - 黄色
       '#81C784', // 第四名 - 绿色

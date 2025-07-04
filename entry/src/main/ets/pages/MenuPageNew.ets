@@ -16,6 +16,7 @@ export struct MenuPage {
   @State showSearch: boolean = false
   @State cartItemCount: number = 0
   @State cartTotalPrice: number = 0
+  @State cartUpdateTrigger: number = 0  // 添加触发器状态变量
   private cartStore: CartStore = CartStore.getInstance()
   private scroller: Scroller = new Scroller()
 
@@ -62,7 +63,7 @@ export struct MenuPage {
           id: 1,
           name: '红烧肉',
           price: 28.0,
-          imageUrl: '/images/dishes/hongshaorou.jpg',
+          imageUrl: $r('app.media.hongshaorou'),
           description: '肥而不腻的经典红烧肉，色泽红亮，口感软糯',
           categoryId: 1,
           sales: 1250,
@@ -73,7 +74,7 @@ export struct MenuPage {
           id: 2,
           name: '宫保鸡丁',
           price: 25.0,
-          imageUrl: '/images/dishes/gongbaojiding.jpg',
+          imageUrl: $r('app.media.gongbaojiding'),
           description: '川菜经典，香辣可口，鸡丁嫩滑配花生米',
           categoryId: 1,
           sales: 980,
@@ -84,8 +85,8 @@ export struct MenuPage {
           id: 3,
           name: '麻婆豆腐',
           price: 18.0,
-          imageUrl: '/images/dishes/mapodoufu.jpg',
-          description: '麻辣鲜香的四川名菜，嫩滑豆腐配香辣肉沫',
+          imageUrl: $r('app.media.mapodoufu'),
+          description: '麻辣鲜�����的四川名菜，嫩滑豆腐配香辣肉沫',
           categoryId: 1,
           sales: 850,
           rating: 4.6,
@@ -95,7 +96,7 @@ export struct MenuPage {
           id: 4,
           name: '糖醋里脊',
           price: 26.0,
-          imageUrl: '/images/dishes/tangculiji.jpg',
+          imageUrl: $r('app.media.tangculiji'),
           description: '酸甜可口，老少皆宜，外酥内嫩',
           categoryId: 1,
           sales: 720,
@@ -108,7 +109,7 @@ export struct MenuPage {
           id: 5,
           name: '凉拌黄瓜',
           price: 8.0,
-          imageUrl: '/images/dishes/liangbanhuanggua.jpg',
+          imageUrl: $r('app.media.liangbanhuanggua'),
           description: '清爽爽口的凉拌黄瓜，夏日必备开胃菜',
           categoryId: 2,
           sales: 650,
@@ -119,7 +120,7 @@ export struct MenuPage {
           id: 6,
           name: '拍黄瓜',
           price: 10.0,
-          imageUrl: '/images/dishes/paihuanggua.jpg',
+          imageUrl: $r('app.media.paihuanggua'),
           description: '蒜香浓郁的拍黄瓜，爽脆可口',
           categoryId: 2,
           sales: 580,
@@ -132,7 +133,7 @@ export struct MenuPage {
           id: 7,
           name: '西红柿鸡蛋汤',
           price: 15.0,
-          imageUrl: '/images/dishes/xihongshijidantang.jpg',
+          imageUrl: $r('app.media.xihongshijidantang'),
           description: '酸甜开胃的家常汤品，营养丰富',
           categoryId: 3,
           sales: 890,
@@ -143,7 +144,7 @@ export struct MenuPage {
           id: 8,
           name: '紫菜蛋花汤',
           price: 12.0,
-          imageUrl: '/images/dishes/zicaidanhuatang.jpg',
+          imageUrl: $r('app.media.zicaidanhuatang'),
           description: '清淡鲜美的紫菜蛋花汤，口感顺滑',
           categoryId: 3,
           sales: 760,
@@ -156,7 +157,7 @@ export struct MenuPage {
           id: 9,
           name: '扬州炒饭',
           price: 18.0,
-          imageUrl: '/images/dishes/yangzhouchaofen.jpg',
+          imageUrl: $r('app.media.yangzhouchaofen'),
           description: '粒粒分明的扬州炒饭，配菜丰富',
           categoryId: 4,
           sales: 1120,
@@ -167,7 +168,7 @@ export struct MenuPage {
           id: 10,
           name: '蛋炒饭',
           price: 12.0,
-          imageUrl: '/images/dishes/danchaofen.jpg',
+          imageUrl: $r('app.media.danchaofen'),
           description: '经典蛋炒饭，香喷喷的家常味道',
           categoryId: 4,
           sales: 950,
@@ -180,7 +181,7 @@ export struct MenuPage {
           id: 11,
           name: '柠檬蜂蜜茶',
           price: 15.0,
-          imageUrl: '/images/drinks/ningmengfengmicha.jpg',
+          imageUrl: $r('app.media.ningmengfengmicha'),
           description: '清香的柠檬配天然蜂蜜，酸甜可口',
           categoryId: 5,
           sales: 680,
@@ -191,7 +192,7 @@ export struct MenuPage {
           id: 12,
           name: '珍珠奶茶',
           price: 18.0,
-          imageUrl: '/images/drinks/zhenzhunaicha.jpg',
+          imageUrl: $r('app.media.zhenzhunaicha'),
           description: '经典珍珠奶茶，Q弹珍珠配香浓奶茶',
           categoryId: 5,
           sales: 920,
@@ -204,7 +205,7 @@ export struct MenuPage {
           id: 13,
           name: '提拉米苏',
           price: 25.0,
-          imageUrl: '/images/desserts/tilamisu.jpg',
+          imageUrl: $r('app.media.tilamisu'),
           description: '经典意式甜品，层次丰富口感顺滑',
           categoryId: 6,
           sales: 420,
@@ -213,9 +214,9 @@ export struct MenuPage {
         },
         {
           id: 14,
-          name: '芒果布丁',
+          name: '��果布丁',
           price: 15.0,
-          imageUrl: '/images/desserts/mangguobuding.jpg',
+          imageUrl: $r('app.media.mangguobuding'),
           description: '香甜芒果布丁，口感Q弹',
           categoryId: 6,
           sales: 380,
@@ -264,7 +265,7 @@ export struct MenuPage {
 
   // 添加到购物车并显示提示
   addToCart(dish: Dish) {
-    this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || '', dish.price)
+    this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || $r('app.media.app_foreground'), dish.price)
     promptAction.showToast({
       message: `${dish.name} 已加入购物车`,
       duration: 1500
@@ -478,6 +479,7 @@ export struct MenuPage {
         }
         .width('100%')
         .margin({ top: 8 })
+        //.padding({ right: -10 })  // 从20改为30，让按钮更往左挪
       }
       .layoutWeight(1)
       .margin({ left: 12 })
@@ -497,62 +499,104 @@ export struct MenuPage {
 
   @Builder AddToCartButton(dish: Dish) {
     if (this.cartStore.getDishQuantity(dish.id) === 0) {
-      Button() {
-        Row() {
-          Text('+')
-            .fontSize(14)
-            .fontColor(Color.White)
-            .fontWeight(FontWeight.Bold)
-          Text(' 加入')
-            .fontSize(12)
-            .fontColor(Color.White)
-            .margin({ left: 2 })
-        }
+      // 初始状态：只显示加号按钮 - 使用Stack而不是Button
+      Stack() {
+        Circle({ width: 28, height: 28 })
+          .fill('#FF6B35')
+          .shadow({
+            radius: 2,
+            color: '#4DFF6B35',
+            offsetX: 0,
+            offsetY: 1
+          })
+
+        Text('+')
+          .fontSize(14)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(Color.White)
       }
-      .width(70)
-      .height(32)
-      .backgroundColor('#FF6B35')
-      .borderRadius(16)
-      .onClick((event: ClickEvent) => {
-        event.stopPropagation()
-        this.addToCart(dish)
+      .margin({ right: 120 })  // 从100改为120，更往左移动
+      .onClick(() => {
+        this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || $r('app.media.app_foreground'), dish.price)
+        // 强制刷新UI
+        this.cartUpdateTrigger = Date.now()
+        try {
+          promptAction.showToast({
+            message: `${dish.name} 已加入购物车`,
+            duration: 1000
+          })
+        } catch (error) {
+          console.log('Toast显示失败:', error)
+        }
       })
     } else {
-      Row() {
-        Button('-')
-          .width(28)
-          .height(28)
-          .fontSize(16)
-          .fontColor('#FF6B35')
-          .backgroundColor(Color.White)
-          .border({ width: 1, color: '#FF6B35' })
-          .borderRadius(14)
-          .onClick((event: ClickEvent) => {
-            event.stopPropagation()
-            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
-          })
+      // 已添加状态：显示减号、数量、加号组合 - 使用Stack而不是Button
+      Row({ space: 6 }) {
+        // 减号按钮
+        Stack() {
+          Circle({ width: 24, height: 24 })
+            .fill(Color.White)
+            .stroke('#FF6B35')
+            .strokeWidth(1.5)
+            .shadow({
+              radius: 1,
+              color: '#1AFF6B35',
+              offsetX: 0,
+              offsetY: 1
+            })
 
-        Text(`${this.cartStore.getDishQuantity(dish.id)}`)
-          .fontSize(16)
+          Text('−')
+            .fontSize(14)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FF6B35')
+        }
+        .onClick(() => {
+          const currentQuantity = this.cartStore.getDishQuantity(dish.id)
+          if (currentQuantity > 1) {
+            this.cartStore.updateQuantity(dish.id, currentQuantity - 1)
+          } else {
+            this.cartStore.removeFromCart(dish.id)
+          }
+          // 强制刷新UI
+          this.cartUpdateTrigger = Date.now()
+        })
+
+        // 数量显示 - 添加cartUpdateTrigger依赖
+        Text(`${this.cartUpdateTrigger ? this.cartStore.getDishQuantity(dish.id) : this.cartStore.getDishQuantity(dish.id)}`)
+          .fontSize(12)
+          .fontWeight(FontWeight.Bold)
           .fontColor('#333333')
-          .margin({ left: 12, right: 12 })
-          .minFontSize(14)
+          .textAlign(TextAlign.Center)
+          .width(20)
+          .height(24)
+          .backgroundColor('#F8F8F8')
+          .borderRadius(3)
 
-        Button('+')
-          .width(28)
-          .height(28)
-          .fontSize(16)
-          .fontColor(Color.White)
-          .backgroundColor('#FF6B35')
-          .borderRadius(14)
-          .onClick((event: ClickEvent) => {
-            event.stopPropagation()
-            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
-          })
+        // 加号按钮
+        Stack() {
+          Circle({ width: 24, height: 24 })
+            .fill('#FF6B35')
+            .shadow({
+              radius: 2,
+              color: '#4DFF6B35',
+              offsetX: 0,
+              offsetY: 1
+            })
+
+          Text('+')
+            .fontSize(14)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(Color.White)
+        }
+        .onClick(() => {
+          this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
+          // 强制刷新UI
+          this.cartUpdateTrigger = Date.now()
+        })
       }
-      .onClick((event: ClickEvent) => {
-        event.stopPropagation()
-      })
+      .justifyContent(FlexAlign.Center)
+      .alignItems(VerticalAlign.Center)
+      .margin({ right: 120 })  // 从100改为120，更往左移动
     }
   }
 

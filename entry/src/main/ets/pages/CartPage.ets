@@ -224,52 +224,73 @@ export struct CartPage {
 
           Blank()
 
-          // 数量控制器 - 清晰的加减按钮
-          Row() {
-            Button('−')
-              .width(36)
-              .height(36)
-              .fontSize(24)
-              .fontWeight(FontWeight.Bold)
-              .fontColor('#FF6B35')
-              .backgroundColor(Color.White)
-              .border({ width: 2, color: '#FF6B35' })
-              .borderRadius(18)
-              .onClick(() => {
-                if (item.quantity > 1) {
-                  this.updateQuantity(item.dishId, item.quantity - 1)
-                  promptAction.showToast({
-                    message: '数量已减少',
-                    duration: 800
-                  })
-                } else {
-                  this.removeItem(item.dishId)
-                }
-              })
+          // 数量控制器 - 使用鸿蒙Counter组件风格
+          Row({ space: 12 }) {
+            Stack() {
+              Circle({ width: 36, height: 36 })
+                .fill(Color.White)
+                .stroke('#FF6B35')
+                .strokeWidth(2)
+                .shadow({
+                  radius: 2,
+                  color: '#1AFF6B35',
+                  offsetX: 0,
+                  offsetY: 1
+                })
 
-            Text(`${item.quantity}`)
-              .fontSize(20)
-              .fontColor('#333333')
-              .fontWeight(FontWeight.Bold)
-              .margin({ left: 16, right: 16 })
-              .minFontSize(18)
-
-            Button('+')
-              .width(36)
-              .height(36)
-              .fontSize(24)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(Color.White)
-              .backgroundColor('#FF6B35')
-              .borderRadius(18)
-              .onClick(() => {
-                this.updateQuantity(item.dishId, item.quantity + 1)
+              Text('−')
+                .fontSize(22)
+                .fontWeight(FontWeight.Bold)
+                .fontColor('#FF6B35')
+            }
+            .onClick(() => {
+              if (item.quantity > 1) {
+                this.updateQuantity(item.dishId, item.quantity - 1)
                 promptAction.showToast({
-                  message: '数量已增加',
+                  message: '数量已减少',
                   duration: 800
                 })
+              } else {
+                this.removeItem(item.dishId)
+              }
+            })
+
+            // 数量显示框
+            Text(`${item.quantity}`)
+              .fontSize(18)
+              .fontColor('#333333')
+              .fontWeight(FontWeight.Bold)
+              .textAlign(TextAlign.Center)
+              .width(40)
+              .height(36)
+              .backgroundColor('#F8F8F8')
+              .borderRadius(6)
+              .border({ width: 1, color: '#E0E0E0' })
+
+            Stack() {
+              Circle({ width: 36, height: 36 })
+                .fill('#FF6B35')
+                .shadow({
+                  radius: 4,
+                  color: '#4DFF6B35',
+                  offsetX: 0,
+                  offsetY: 2
+                })
+
+              Text('+')
+                .fontSize(22)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(Color.White)
+            }
+            .onClick(() => {
+              this.updateQuantity(item.dishId, item.quantity + 1)
+              promptAction.showToast({
+                message: '数量已增加',
+                duration: 800
               })
+            })
           }
+          .justifyContent(FlexAlign.Center)
           .alignItems(VerticalAlign.Center)
         }
         .width('100%')

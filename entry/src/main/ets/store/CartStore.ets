@@ -73,7 +73,7 @@ export class CartStore {
   /**
    * 添加商品到购物车
    */
-  addToCart(dishId: number, dishName: string, dishImage: string, price: number, quantity: number = 1): void {
+  addToCart(dishId: number, dishName: string, dishImage: Resource | string, price: number, quantity: number = 1): void {
     const existingItem = this.cartItems.find(item => item.dishId === dishId);
 
     if (existingItem) {

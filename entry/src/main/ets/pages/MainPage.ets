@@ -1,5 +1,5 @@
 import { HomePage } from './HomePage'
-import { MenuPage } from './MenuPage'
+import { MenuPage } from './MenuPageNew'
 import { RankPage } from './RankPage'
 import { OrderPage } from './OrderPage'
 import { MyPage } from './MyPage'

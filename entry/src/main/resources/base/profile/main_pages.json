@@ -6,6 +6,7 @@
     "pages/RegisterPage",
     "pages/HomePage",
     "pages/MenuPage",
+    "pages/MenuPageNew",
     "pages/RankPage",
     "pages/OrderPage",
     "pages/CartPage",

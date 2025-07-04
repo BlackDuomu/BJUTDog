@@ -12,6 +12,7 @@ export struct HomePage {
   @State recommendDishes: Dish[] = []
   @State isLoading: boolean = true
   @State refreshing: boolean = false
+  @State cartUpdateTrigger: number = 0  // 添加触发器状态，用于强制UI更新
   private cartStore: CartStore = CartStore.getInstance()
 
   // 定义本地轮播图数据
@@ -23,6 +24,10 @@ export struct HomePage {
 
   aboutToAppear() {
     this.loadData()
+    // 监听购物车变化
+    this.cartStore.addListener(() => {
+      this.cartUpdateTrigger = Date.now()
+    })
   }
 
   async loadData() {
@@ -72,7 +77,7 @@ export struct HomePage {
         id: 1,
         name: '红烧肉',
         price: 28.0,
-        imageUrl: '/images/dishes/hongshaorou.jpg',
+        imageUrl: $r('app.media.hongshaorou'),
         description: '肥而不腻的经典红烧肉，色泽红亮，口感软糯',
         categoryId: 1,
         sales: 1250,
@@ -83,7 +88,7 @@ export struct HomePage {
         id: 2,
         name: '宫保鸡丁',
         price: 25.0,
-        imageUrl: '/images/dishes/gongbaojiding.jpg',
+        imageUrl: $r('app.media.gongbaojiding'),
         description: '川菜经典，香辣可口，鸡丁嫩滑配花生米',
         categoryId: 1,
         sales: 980,
@@ -94,7 +99,7 @@ export struct HomePage {
         id: 3,
         name: '麻婆豆腐',
         price: 18.0,
-        imageUrl: '/images/dishes/mapodoufu.jpg',
+        imageUrl: $r('app.media.mapodoufu'),
         description: '麻辣鲜香的四川名菜，嫩滑豆腐配香辣肉沫',
         categoryId: 1,
         sales: 850,
@@ -105,7 +110,7 @@ export struct HomePage {
         id: 4,
         name: '糖醋里脊',
         price: 26.0,
-        imageUrl: '/images/dishes/tangculiji.jpg',
+        imageUrl: $r('app.media.tangculiji'),
         description: '酸甜可口，老少皆宜，外酥内嫩',
         categoryId: 1,
         sales: 720,
@@ -116,7 +121,7 @@ export struct HomePage {
         id: 5,
         name: '西红柿鸡蛋',
         price: 15.0,
-        imageUrl: '/images/dishes/xihongshijidan.jpg',
+        imageUrl: $r('app.media.xihongshijidan'),
         description: '经典家常菜，酸甜开胃，营养丰富',
         categoryId: 1,
         sales: 890,
@@ -127,7 +132,7 @@ export struct HomePage {
         id: 6,
         name: '蒜蓉白菜',
         price: 12.0,
-        imageUrl: '/images/dishes/suanrongbaicai.jpg',
+        imageUrl: $r('app.media.suanrongbaicai'),
         description: '清爽素菜，营养健康，蒜香浓郁',
         categoryId: 2,
         sales: 580,
@@ -178,7 +183,7 @@ export struct HomePage {
                 .onClick(() => {
                   // 跳转到菜品列表页面
                   router.pushUrl({
-                    url: 'pages/MenuPage'
+                    url: 'pages/MenuPageNew'
                   })
                 })
               }
@@ -281,19 +286,19 @@ export struct HomePage {
 
   @Builder QuickActionView() {
     Row() {
-      this.QuickActionItem('扫码点餐', $r('app.media.app_foreground'), () => {
+      this.QuickActionItem('扫码点餐', $r('app.media.app_qr'), () => {
         // 扫码点餐功能
       })
 
-      this.QuickActionItem('外卖配送', $r('app.media.app_foreground'), () => {
+      this.QuickActionItem('外卖配送', $r('app.media.app_delivery'), () => {
         // 外卖配送功能
       })
 
-      this.QuickActionItem('店内就餐', $r('app.media.app_foreground'), () => {
+      this.QuickActionItem('店内就餐', $r('app.media.app_eatin'), () => {
         // 店内就餐功能
       })
 
-      this.QuickActionItem('会员中心', $r('app.media.app_foreground'), () => {
+      this.QuickActionItem('会员中心', $r('app.media.app_vip'), () => {
         // 会员中心功能
       })
     }
@@ -425,71 +430,95 @@ export struct HomePage {
 
   @Builder AddToCartButton(dish: Dish) {
     if (this.cartStore.getDishQuantity(dish.id) === 0) {
-      Button() {
-        Row() {
-          Text('+')
-            .fontSize(14)
-            .fontColor(Color.White)
-            .fontWeight(FontWeight.Bold)
-          Text(' 加入购物车')
-            .fontSize(12)
-            .fontColor(Color.White)
-            .margin({ left: 4 })
-        }
+      // 初始状态：只显示加号按钮 - 缩小尺寸适合卡片布局
+      Stack() {
+        Circle({ width: 22, height: 22 })
+          .fill('#FF6B35')
+          .shadow({
+            radius: 2,
+            color: '#4DFF6B35',
+            offsetX: 0,
+            offsetY: 1
+          })
+
+        Text('+')
+          .fontSize(14)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(Color.White)
       }
-      .width(90)
-      .height(32)
-      .backgroundColor('#FF6B35')
-      .borderRadius(16)
       .onClick(() => {
-        this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || '', dish.price)
-        promptAction.showToast({
-          message: `${dish.name} 已加入购物车`,
-          duration: 1500
-        })
+        this.cartStore.addToCart(dish.id, dish.name, dish.imageUrl || $r('app.media.app_foreground'), dish.price)
+        try {
+          promptAction.showToast({
+            message: `${dish.name} 已加入购物车`,
+            duration: 1000
+          })
+        } catch (error) {
+          console.log('Toast显示失败:', error)
+        }
       })
     } else {
-      Row() {
-        Button('-')
-          .width(24)
-          .height(24)
-          .fontSize(14)
-          .fontColor('#FF6B35')
-          .backgroundColor(Color.White)
-          .border({ width: 1, color: '#FF6B35' })
-          .borderRadius(12)
-          .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
-            if (this.cartStore.getDishQuantity(dish.id) === 0) {
-              promptAction.showToast({
-                message: `${dish.name} 已从购物车移除`,
-                duration: 1000
-              })
-            }
-          })
-
-        Text(`${this.cartStore.getDishQuantity(dish.id)}`)
-          .fontSize(14)
-          .fontColor('#333333')
-          .fontWeight(FontWeight.Bold)
-          .margin({ left: 8, right: 8 })
-          .minFontSize(12)
-
-        Button('+')
-          .width(24)
-          .height(24)
-          .fontSize(14)
-          .fontColor(Color.White)
-          .backgroundColor('#FF6B35')
-          .borderRadius(12)
-          .onClick(() => {
-            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
-            promptAction.showToast({
-              message: `${dish.name} 数量已增加`,
-              duration: 1000
+      // 已添加状态：显示减号、数量、加号组合 - 紧凑设计
+      Row({ space: 3 }) {
+        // 减号按钮
+        Stack() {
+          Circle({ width: 18, height: 18 })
+            .fill(Color.White)
+            .stroke('#FF6B35')
+            .strokeWidth(1.5)
+            .shadow({
+              radius: 1,
+              color: '#1AFF6B35',
+              offsetX: 0,
+              offsetY: 1
             })
-          })
+
+          Text('−')
+            .fontSize(12)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FF6B35')
+        }
+        .onClick(() => {
+          const currentQuantity = this.cartStore.getDishQuantity(dish.id)
+          if (currentQuantity > 1) {
+            this.cartStore.updateQuantity(dish.id, currentQuantity - 1)
+          } else {
+            this.cartStore.removeFromCart(dish.id)
+          }
+        })
+
+        // 数量显示 - 紧凑尺寸
+        Text(`${this.cartStore.getDishQuantity(dish.id)}`)
+          .fontSize(11)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#333333')
+          .textAlign(TextAlign.Center)
+          .width(16)
+          .height(18)
+          .backgroundColor('#F8F8F8')
+          .borderRadius(2)
+
+        // 加号按钮
+        Stack() {
+          Circle({ width: 18, height: 18 })
+            .fill('#FF6B35')
+            .shadow({
+              radius: 2,
+              color: '#4DFF6B35',
+              offsetX: 0,
+              offsetY: 1
+            })
+
+          Text('+')
+            .fontSize(12)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(Color.White)
+        }
+        .onClick(() => {
+          this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
+        })
       }
+      .justifyContent(FlexAlign.Center)
       .alignItems(VerticalAlign.Center)
     }
   }
