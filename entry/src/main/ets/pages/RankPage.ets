@@ -11,7 +11,7 @@ export struct RankPage {
   @State isLoading: boolean = true
   @State refreshing: boolean = false
   @State selectedTab: number = 0
-  @State cartUpdateTrigger: number = 0  // 添加���发器状态，用于强制UI更新
+  @State cartUpdateTrigger: number = 0  // 添加�����发器状态，用于强制UI更新
   private cartStore: CartStore = CartStore.getInstance()
   private tabTitles: string[] = ['销量排行', '评分排行', '收藏排行']
 
@@ -687,66 +687,92 @@ export struct RankPage {
 
       // 加入购物车按钮
       if (this.cartStore.getDishQuantity(dish.id) === 0) {
-        Button() {
-          Row() {
-            Text('+')
-              .fontSize(12)
-              .fontColor(Color.White)
-              .fontWeight(FontWeight.Bold)
-            Text(' 加入')
-              .fontSize(10)
-              .fontColor(Color.White)
-              .margin({ left: 2 })
-          }
+        // ��始状态：只显示加号按钮
+        Stack() {
+          Circle({ width: 28, height: 28 })
+            .fill('#FF6B35')
+            .shadow({
+              radius: 2,
+              color: '#4DFF6B35',
+              offsetX: 0,
+              offsetY: 1
+            })
+
+          Text('+')
+            .fontSize(14)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(Color.White)
         }
-        .width(60)
-        .height(32)
-        .backgroundColor('#FF6B35')
-        .borderRadius(16)
         .onClick(() => {
           this.addToCart(dish)
         })
       } else {
-        Row() {
-          Button('-')
-            .width(24)
-            .height(24)
-            .fontSize(12)
-            .fontColor('#FF6B35')
-            .backgroundColor(Color.White)
-            .border({ width: 1, color: '#FF6B35' })
-            .borderRadius(12)
-            .onClick(() => {
-              this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
-              if (this.cartStore.getDishQuantity(dish.id) === 0) {
-                promptAction.showToast({
-                  message: `${dish.name} 已从购物车移除`,
-                  duration: 1000
-                })
-              }
-            })
+        // 已添加状态：显示减号、数量、加号组合
+        Row({ space: 6 }) {
+          // 减号按钮
+          Stack() {
+            Circle({ width: 24, height: 24 })
+              .fill(Color.White)
+              .stroke('#FF6B35')
+              .strokeWidth(1.5)
+              .shadow({
+                radius: 1,
+                color: '#1AFF6B35',
+                offsetX: 0,
+                offsetY: 1
+              })
 
-          Text(`${this.cartStore.getDishQuantity(dish.id)}`)
-            .fontSize(12)
-            .fontColor('#333333')
-            .fontWeight(FontWeight.Bold)
-            .margin({ left: 6, right: 6 })
-
-          Button('+')
-            .width(24)
-            .height(24)
-            .fontSize(12)
-            .fontColor(Color.White)
-            .backgroundColor('#FF6B35')
-            .borderRadius(12)
-            .onClick(() => {
-              this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
+            Text('−')
+              .fontSize(14)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FF6B35')
+          }
+          .onClick(() => {
+            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) - 1)
+            if (this.cartStore.getDishQuantity(dish.id) === 0) {
               promptAction.showToast({
-                message: `${dish.name} 数量已增加`,
+                message: `${dish.name} 已从购物车移除`,
                 duration: 1000
               })
+            }
+          })
+
+          // 数量显示
+          Text(`${this.cartStore.getDishQuantity(dish.id)}`)
+            .fontSize(12)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#333333')
+            .textAlign(TextAlign.Center)
+            .width(20)
+            .height(24)
+            .backgroundColor('#F8F8F8')
+            .borderRadius(3)
+
+          // 加号按钮
+          Stack() {
+            Circle({ width: 24, height: 24 })
+              .fill('#FF6B35')
+              .shadow({
+                radius: 2,
+                color: '#4DFF6B35',
+                offsetX: 0,
+                offsetY: 1
+              })
+
+            Text('+')
+              .fontSize(14)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(Color.White)
+          }
+          .onClick(() => {
+            this.cartStore.updateQuantity(dish.id, this.cartStore.getDishQuantity(dish.id) + 1)
+            promptAction.showToast({
+              message: `${dish.name} 数量已增加`,
+              duration: 1000
             })
+          })
         }
+        .justifyContent(FlexAlign.Center)
         .alignItems(VerticalAlign.Center)
       }
     }
