@@ -11,7 +11,7 @@ export struct RankPage {
   @State isLoading: boolean = true
   @State refreshing: boolean = false
   @State selectedTab: number = 0
-  @State cartUpdateTrigger: number = 0  // 添加�����发器状态，用于强制UI更新
+  @State cartUpdateTrigger: number = 0  // 添加���������发器状态，用于强制UI更新
   private cartStore: CartStore = CartStore.getInstance()
   private tabTitles: string[] = ['销量排行', '评分排行', '收藏排行']
 
@@ -211,9 +211,10 @@ export struct RankPage {
         Row() {
           // 第二名
           Column() {
-            Image($r('app.media.default_dish'))
+            Image(this.rankDishes[1]?.imageUrl || $r('app.media.default_dish'))
               .width(60)
               .height(60)
+              .objectFit(ImageFit.Cover)
               .borderRadius(30)
               .margin({ bottom: 8 })
 
@@ -266,9 +267,10 @@ export struct RankPage {
 
           // 第一名（最高）
           Column() {
-            Image($r('app.media.default_dish'))
+            Image(this.rankDishes[0]?.imageUrl || $r('app.media.default_dish'))
               .width(80)
               .height(80)
+              .objectFit(ImageFit.Cover)
               .borderRadius(40)
               .margin({ bottom: 8 })
 
@@ -322,9 +324,10 @@ export struct RankPage {
 
           // 第三名
           Column() {
-            Image($r('app.media.default_dish'))
+            Image(this.rankDishes[2]?.imageUrl || $r('app.media.default_dish'))
               .width(60)
               .height(60)
+              .objectFit(ImageFit.Cover)
               .borderRadius(30)
               .margin({ bottom: 8 })
 
@@ -616,9 +619,10 @@ export struct RankPage {
       .margin({ right: 12 })
 
       // 菜品图片
-      Image($r('app.media.default_dish'))
+      Image(dish.imageUrl || $r('app.media.default_dish'))
         .width(60)
         .height(60)
+        .objectFit(ImageFit.Cover)
         .borderRadius(8)
         .margin({ right: 12 })
 

@@ -208,7 +208,7 @@ export struct MenuPage {
           name: '扬州炒饭',
           price: 18.0,
           imageUrl: $r('app.media.yangzhouchaofen'),
-          description: '粒粒分明的扬州炒饭，配菜丰富',
+          description: '粒粒分明的扬州炒饭，配菜���富',
           categoryId: 4,
           sales: 1120,
           rating: 4.8,
@@ -628,7 +628,7 @@ export struct MenuPage {
     // let quantity = this.cartStore.getDishQuantity(dish.id)
     // let hasItems = quantity > 0
 
-    // 添加cartUpdateTrigger的依赖，确保UI能够响应状态变化
+    // 添加cartUpdateTrigger的依赖，��保UI能够响应状态变化
     if (this.cartUpdateTrigger && this.cartStore.getDishQuantity(dish.id) === 0) {
       // 使用适合列表布局的小尺寸按钮
       Stack() {

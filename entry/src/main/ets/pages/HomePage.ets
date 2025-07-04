@@ -295,7 +295,10 @@ export struct HomePage {
       })
 
       this.QuickActionItem('店内就餐', $r('app.media.app_eatin'), () => {
-        // 店内就餐功能
+        // 跳转到MenuPage
+        router.pushUrl({
+          url: 'pages/MenuPageNew'
+        })
       })
 
       this.QuickActionItem('会员中心', $r('app.media.app_vip'), () => {

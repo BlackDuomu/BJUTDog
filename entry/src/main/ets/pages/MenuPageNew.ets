@@ -35,6 +35,8 @@ export struct MenuPage {
     const cartItems = this.cartStore.getCartItems()
     this.cartItemCount = cartItems.reduce((total, item) => total + item.quantity, 0)
     this.cartTotalPrice = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0)
+    // 更新触发器，强制UI重新渲染
+    this.cartUpdateTrigger = Date.now()
   }
 
   async loadCategories() {
@@ -86,7 +88,7 @@ export struct MenuPage {
           name: '麻婆豆腐',
           price: 18.0,
           imageUrl: $r('app.media.mapodoufu'),
-          description: '麻辣鲜�����的四川名菜，嫩滑豆腐配香辣肉沫',
+          description: '麻辣鲜香的四川名菜，嫩滑豆腐配香辣肉沫',
           categoryId: 1,
           sales: 850,
           rating: 4.6,
@@ -214,7 +216,7 @@ export struct MenuPage {
         },
         {
           id: 14,
-          name: '��果布丁',
+          name: '芒果布丁',
           price: 15.0,
           imageUrl: $r('app.media.mangguobuding'),
           description: '香甜芒果布丁，口感Q弹',
