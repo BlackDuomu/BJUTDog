@@ -1,0 +1,33 @@
+[
+  {
+    "id": "plan-1",
+    "title": "跑姿基础周计划",
+    "goal": "提高步频，保持中等心率",
+    "intensity": "中等",
+    "durationMinutes": 30,
+    "focus": "跑步",
+    "scheduledDay": "周一",
+    "completed": false
+  },
+  {
+    "id": "plan-2",
+    "title": "核心力量强化",
+    "goal": "提升稳定性，减少错误动作",
+    "intensity": "高强度",
+    "durationMinutes": 20,
+    "focus": "核心训练",
+    "scheduledDay": "周三",
+    "completed": false
+  },
+  {
+    "id": "plan-3",
+    "title": "放松跑",
+    "goal": "缓解疲劳，保持轻松心率",
+    "intensity": "轻松",
+    "durationMinutes": 25,
+    "focus": "跑步",
+    "scheduledDay": "周五",
+    "completed": false
+  }
+]
+

@@ -1,0 +1,51 @@
+// Using global timers avoids depending on @ohos.timer which is unavailable in this build environment.
+
+export interface MetricUpdate { pace?: string; cadence?: number; heartRate?: number }
+
+type MetricCb = (metrics: MetricUpdate) => void
+
+type SuggestCb = (suggestion: string) => void
+
+const suggestionsPool: string[] = [
+  '摆臂幅度略小，建议加大前后摆幅',
+  '落地过跟，尝试前脚掌过渡',
+  '躯干前倾角度偏大，保持微微前倾即可',
+  '步频偏低，提升到170-180更省力',
+  '肩颈放松，避免聳肩',
+  '呼吸节律不稳，试试2吸2呼',
+  '膝盖内扣迹象，注意对齐',
+  '步幅略大，缩短步幅提高步频'
+]
+
+class Engine {
+  private intervalId?: number
+  private hr: number = 120
+  private cadence: number = 160
+  private paceSec: number = 360
+
+  start(metricCb: MetricCb, suggestCb: SuggestCb): void {
+    this.stop()
+    this.intervalId = setInterval(() => {
+      // 轻微随机波动
+      this.hr = Math.max(90, Math.min(185, this.hr + Math.floor(Math.random()*7-3)))
+      this.cadence = Math.max(140, Math.min(190, this.cadence + Math.floor(Math.random()*7-3)))
+      this.paceSec = Math.max(240, Math.min(480, this.paceSec + Math.floor(Math.random()*9-4)))
+      const pace = `${Math.floor(this.paceSec/60)}:${(this.paceSec%60).toString().padStart(2,'0')}`
+      metricCb({ heartRate: this.hr, cadence: this.cadence, pace })
+
+      if (Math.random() < 0.35) {
+        const tip = suggestionsPool[Math.floor(Math.random() * suggestionsPool.length)]
+        suggestCb(tip)
+      }
+    }, 1500)
+  }
+
+  stop(): void {
+    if (this.intervalId !== undefined) {
+      clearInterval(this.intervalId)
+      this.intervalId = undefined
+    }
+  }
+}
+
+export const PostureEngineMock = new Engine()

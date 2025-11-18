@@ -13,6 +13,14 @@
     "pages/CheckoutPage",
     "pages/AddressListPage",
     "pages/AddressEditPage",
-    "pages/MapSelectPage"
+    "pages/MapSelectPage",
+    "pages/WorkoutDashboardPage",
+    "pages/WorkoutSessionPage",
+    "pages/HistoryPage",
+    "pages/GoalsPage",
+    "pages/DeviceManagePage",
+    "pages/TrainingPlanPage",
+    "pages/RecoveryPage",
+    "pages/PredictionPage"
   ]
 }
