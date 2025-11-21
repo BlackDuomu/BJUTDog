@@ -1,0 +1,20 @@
+{
+  "src": [
+    "pages/SplashPage",
+    "pages/MainPage",
+    "pages/LoginPage",
+    "pages/RegisterPage",
+    "pages/ProfileEditPage",
+    "pages/WorkoutDashboardPage",
+    "pages/WorkoutSessionPage",
+    "pages/WorkoutReportPage",
+    "pages/HistoryPage",
+    "pages/SessionDetailPage",
+    "pages/GoalsPage",
+    "pages/DeviceManagePage",
+    "pages/DeviceDetailPage",
+    "pages/TrainingPlanPage",
+    "pages/RecoveryPage",
+    "pages/PredictionPage"
+  ]
+}

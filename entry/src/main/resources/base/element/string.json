@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "工大狗"
+    },
+    {
+      "name": "location_permission_reason",
+      "value": "需要获取位置信息用于地图定位"
+    },
+    {
+      "name": "approximate_location_permission_reason",
+      "value": "需要获取大概位置信息"
+    },
+    {
+      "name": "internet_permission_reason",
+      "value": "需要网络权限加载地图数据"
+    }
+  ]
+}
