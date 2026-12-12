@@ -18,4 +18,4 @@ Hanyao Zhang implemented the mobile client and its service integration, includin
 
 ## Portfolio
 
-[Project case study](https://blackduomu.github.io/portfolio/projects/bjutdog/)
+[Project case study](https://blackduomu.com/projects/bjutdog/)
